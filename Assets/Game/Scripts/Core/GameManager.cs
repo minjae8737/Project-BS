@@ -17,10 +17,6 @@ public class GameManager : Singleton<GameManager>
 
     private void Start()
     {
-        //FIXME
-        InputAction testAction = InputSystem.actions.FindAction(InputActionNames.TestInteractName, throwIfNotFound: true);
-        testAction.performed += Test;
-        
         //FIXME 씬 추가되면 변경
         playerActionMap.Enable();
         uiActionMap.Disable();
@@ -54,18 +50,6 @@ public class GameManager : Singleton<GameManager>
             Time.timeScale = 1;
             playerActionMap.Enable();
             uiActionMap.Disable();
-        }
-    }
-
-    private void Test(InputAction.CallbackContext context)
-    {
-        if (pauseCount == 0)
-        {
-            RequestPause();
-        }
-        else
-        {
-            RequestResume();
         }
     }
 }
