@@ -1,25 +1,14 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class GameManager : Singleton<GameManager>
 {
-    private InputActionMap playerActionMap;
-    private InputActionMap uiActionMap;
+    [SerializeField] private InputController inputController;
     private int pauseCount = 0;
-
-    protected override void Awake()
-    {
-        base.Awake();
-
-        playerActionMap = InputSystem.actions.FindActionMap(InputActionNames.PlayerMapName, throwIfNotFound: true);
-        uiActionMap = InputSystem.actions.FindActionMap(InputActionNames.UIMapName, throwIfNotFound: true);
-    }
 
     private void Start()
     {
         //FIXME 씬 추가되면 변경
-        playerActionMap.Enable();
-        uiActionMap.Disable();
+        inputController.OnPlayerMode();
 
         StageManager.Instance.Init();
     }
@@ -29,8 +18,7 @@ public class GameManager : Singleton<GameManager>
         if (pauseCount == 0)
         {
             Time.timeScale = 0;
-            playerActionMap.Disable();
-            uiActionMap.Enable();
+            inputController.OnUIMode();
         }
 
         pauseCount++;
@@ -48,8 +36,7 @@ public class GameManager : Singleton<GameManager>
         else if (pauseCount == 0)
         {
             Time.timeScale = 1;
-            playerActionMap.Enable();
-            uiActionMap.Disable();
+            inputController.OnPlayerMode();
         }
     }
 }

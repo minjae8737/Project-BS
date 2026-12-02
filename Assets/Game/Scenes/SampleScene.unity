@@ -579,6 +579,7 @@ GameObject:
   m_Component:
   - component: {fileID: 673180840}
   - component: {fileID: 673180841}
+  - component: {fileID: 673180842}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -614,6 +615,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   persistAcrossScenes: 0
+  inputController: {fileID: 673180842}
+--- !u!114 &673180842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 673180839}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa6a2c4e84ac47ccbb78ebf2baf5ea5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InputController
 --- !u!1 &819205693
 GameObject:
   m_ObjectHideFlags: 0
