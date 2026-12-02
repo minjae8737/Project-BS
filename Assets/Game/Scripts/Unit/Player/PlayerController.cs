@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Assertions;
@@ -26,6 +27,9 @@ public class PlayerController : MonoBehaviour, IDamageable
     public Vector3 Pos => transform.position;
     public IReadOnlyPlayerAbilities Abilities => abilities;
     public IStatPreviewProvider StatPreviewProvider => stat;
+
+    public event Action Died;
+    public event Action DeathClipEnd;
 
     private void Awake()
     {
@@ -172,9 +176,11 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         animationController.PlayDeathClip();
         skillTarget.SetActive(false);
+        Died?.Invoke();
     }
 
     private void HandleDeathClipEndEvent()
     {
+        DeathClipEnd?.Invoke();
     }
 }
