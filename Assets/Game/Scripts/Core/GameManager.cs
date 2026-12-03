@@ -2,14 +2,18 @@ using UnityEngine;
 
 public class GameManager : Singleton<GameManager>
 {
-    [SerializeField] private InputController inputController;
+    private InputController inputController;
     private int pauseCount = 0;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        inputController = GetComponent<InputController>();
+    }
 
     private void Start()
     {
         //FIXME 씬 추가되면 변경
-        inputController.OnPlayerMode();
-
         StageManager.Instance.Init();
     }
 
@@ -18,7 +22,7 @@ public class GameManager : Singleton<GameManager>
         if (pauseCount == 0)
         {
             Time.timeScale = 0;
-            inputController.OnUIMode();
+            inputController.SetPaused(true);
         }
 
         pauseCount++;
@@ -36,7 +40,45 @@ public class GameManager : Singleton<GameManager>
         else if (pauseCount == 0)
         {
             Time.timeScale = 1;
-            inputController.OnPlayerMode();
+            inputController.SetPaused(false);
         }
     }
+
+    public void RequestInputBlock()
+    {
+        inputController.Block();
+    }
+
+    public void RequestInputUnblock()
+    {
+        inputController.Unblock();
+    }
+    
+    #region Debug
+
+    [ContextMenu("Input/Pause")]
+    private void PauseFromInspector()
+    {
+        RequestPause();
+    }
+
+    [ContextMenu("Input/Resume")]
+    private void ResumeFromInspector()
+    {
+        RequestResume();
+    }
+
+    [ContextMenu("Input/Block")]
+    private void BlockFromInspector()
+    {
+        RequestInputBlock();
+    }
+
+    [ContextMenu("Input/Unblock")]
+    private void UnblockFromInspector()
+    {
+        RequestInputUnblock();
+    }
+
+    #endregion
 }

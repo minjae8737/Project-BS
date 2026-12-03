@@ -4,7 +4,8 @@ public static class InputActionNames
     
     public const string PlayerMapName = "Player";
     public const string UIMapName = "UI";
-    public const string CancelMapName = "Cancel";
+    public const string SystemMapName = "System";
+    public const string TestMapName = "Test";
     
     #endregion
 
