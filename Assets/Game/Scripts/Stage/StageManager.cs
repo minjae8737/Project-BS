@@ -7,11 +7,10 @@ public enum StageState
 {
     Ready,
     Ongoing,
-    Pause,
     End,
 }
 
-public enum StageStateEndType
+public enum StageEndReason
 {
     Clear,
     PlayerDied,
@@ -33,11 +32,15 @@ public class StageManager : Singleton<StageManager>
     [Header("## LevelUpRewardManager")] 
     [SerializeField] private LevelUpRewardManager levelUpRewardManager;
 
+    [SerializeField, Min(0)] private int endDelayMs = 600;
+    
     private StageState state;
-    private CancellationTokenSource stageCts;
+    private CancellationTokenSource playCts;
+    private CancellationTokenSource endCts;
     private float stageElapsed;
-    private UniTaskCompletionSource<StageStateEndType> endTypeTcs;
-
+    private UniTaskCompletionSource<StageEndReason> endReasonTcs;
+    private UniTaskCompletionSource playerDeathFinishedTcs;
+    
     protected override void Awake()
     {
         base.Awake();
@@ -47,46 +50,59 @@ public class StageManager : Singleton<StageManager>
 
     public void Init()
     {
-        stageCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
+        playCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
+        endCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
 
         unitManager.Init(playerController);
         waveManager.Init(unitManager);
         expItemManager.Init(playerController);
         levelManager.Init();
-        levelUpRewardManager.Init(stageCts.Token, playerController);
+        levelUpRewardManager.Init(playCts.Token, playerController);
 
         unitManager.PlayerDied += HandlePlayerDied;
+        unitManager.PlayerDeathFinished += HandlePlayerDeathFinished;
         unitManager.MonsterDeathFinished += HandleMonsterDeathFinished;
         expItemManager.ExpCollected += HandleExpCollected;
         levelManager.LeveledUp += HandleLeveledUp;
         
         //FIXME Test 코드
         SetState(StageState.Ready);
-        StageRoutine(stageCts.Token).Forget();
+        StageRoutine().Forget();
     }
 
-    public async UniTaskVoid StageRoutine(CancellationToken token)
+    public async UniTaskVoid StageRoutine()
+    {
+        StageEndReason endReason = await PlayRoutine(playCts.Token);
+        await EndRoutine(endCts.Token, endReason);
+    }
+
+    private async UniTask<StageEndReason> PlayRoutine(CancellationToken token)
     {
         SetState(StageState.Ongoing);
-        waveManager.WaveRoutine(stageCts.Token, stageData).Forget();
-        waveManager.SpawnEventRoutine(stageCts.Token, stageData);
+        waveManager.WaveRoutine(token, stageData).Forget();
+        waveManager.SpawnEventRoutine(token, stageData);
 
-        UniTaskCompletionSource<StageStateEndType> tcs = null;
+        UniTaskCompletionSource<StageEndReason> tcs = null;
 
         try
         {
-            tcs = new UniTaskCompletionSource<StageStateEndType>();
-            endTypeTcs = tcs;
+            tcs = new UniTaskCompletionSource<StageEndReason>();
+            endReasonTcs = tcs;
 
-            TickTimer(stageCts.Token).Forget();
-            StageStateEndType endType = await tcs.Task.AttachExternalCancellation(stageCts.Token);
-            EndStage(endType);
+            TickTimer(token).Forget();
+            StageEndReason endReason = await tcs.Task.AttachExternalCancellation(token);
+            
+            GameManager.Instance.RequestPause();
+            GameManager.Instance.RequestInputBlock();
+
+            return endReason;
         }
         finally
         {
-            if (endTypeTcs == tcs) endTypeTcs = null;
-            stageCts.Cancel();
-            stageCts.Dispose();
+            if (endReasonTcs == tcs) endReasonTcs = null;
+            UnsubscribePlayEvents();
+            playCts.Cancel();
+            playCts.Dispose();
         }
     }
 
@@ -102,7 +118,47 @@ public class StageManager : Singleton<StageManager>
             waveManager.SetStageElapsed(stageElapsed);
         }
         
-        endTypeTcs?.TrySetResult(StageStateEndType.Clear);
+        endReasonTcs?.TrySetResult(StageEndReason.Clear);
+    }
+
+    private async UniTask EndRoutine(CancellationToken token, StageEndReason endReason)
+    {
+        UniTaskCompletionSource tcs = null;
+
+        try
+        {
+            tcs = new UniTaskCompletionSource();
+            playerDeathFinishedTcs = tcs;
+            
+            await EndPresentationRoutine(endReason, token, tcs);
+            GameManager.Instance.RequestInputUnblock();
+            // 끝 멈춤은 씬 전환 때 GameManager가 되돌림
+        }
+        finally
+        {
+            if (playerDeathFinishedTcs == tcs) playerDeathFinishedTcs = null;
+            UnsubscribeEndEvents();
+            endCts.Cancel();
+            endCts.Dispose();
+        }
+    }
+
+    private async UniTask EndPresentationRoutine(StageEndReason endReason, CancellationToken token, UniTaskCompletionSource tcs)
+    {
+        SetState(StageState.End);
+
+        switch (endReason)
+        {
+            case StageEndReason.Clear:
+                Debug.Log("스테이지 클리어!!.");
+                break;
+            case StageEndReason.PlayerDied:
+                Debug.Log("플레이어 사망. 스테이지 실패.");
+                await tcs.Task.AttachExternalCancellation(token);  // 연출 끝 기다리기
+                break;
+        }
+
+        await UniTask.Delay(endDelayMs, DelayType.UnscaledDeltaTime, PlayerLoopTiming.PostLateUpdate, token); // 짧은 대기
     }
 
     private void SetState(StageState state)
@@ -110,29 +166,27 @@ public class StageManager : Singleton<StageManager>
         this.state = state;
     }
 
-    private void EndStage(StageStateEndType endType)
+    private void UnsubscribePlayEvents()
     {
-        SetState(StageState.End);
-
-        switch (endType)
-        {
-            case StageStateEndType.Clear:
-                Debug.Log("스테이지 클리어!!.");
-                break;
-            case StageStateEndType.PlayerDied:
-                Debug.Log("플레이어 사망. 스테이지 실패.");
-                break;
-        }
-        
         unitManager.PlayerDied -= HandlePlayerDied;
         unitManager.MonsterDeathFinished -= HandleMonsterDeathFinished;
         expItemManager.ExpCollected -= HandleExpCollected;
         levelManager.LeveledUp -= HandleLeveledUp;
     }
 
+    private void UnsubscribeEndEvents()
+    {
+        unitManager.PlayerDeathFinished -= HandlePlayerDeathFinished;
+    }
+
     private void HandlePlayerDied()
     {
-        endTypeTcs?.TrySetResult(StageStateEndType.PlayerDied);
+        endReasonTcs?.TrySetResult(StageEndReason.PlayerDied);
+    }
+    
+    private void HandlePlayerDeathFinished()
+    {
+        playerDeathFinishedTcs?.TrySetResult();
     }
 
     private void HandleMonsterDeathFinished(MonsterController monster)
@@ -149,4 +203,21 @@ public class StageManager : Singleton<StageManager>
     {
         levelUpRewardManager.AddPendingReward();
     }
+
+    #region Debug
+    
+    //FIXME
+    [ContextMenu("PlayerDied")]
+    private void PlayerDiedFromInspector()
+    {
+        HandlePlayerDied();
+    }
+    
+    [ContextMenu("DeathFinished")]
+    private void PlayerDeathFinishedFromInspector()
+    {
+        HandlePlayerDeathFinished();
+    }
+
+    #endregion
 }

@@ -44,14 +44,14 @@ public class MonsterController : MonoBehaviour, IDamageable
     {
         stat.Died += HandleDeath;
         stat.Damaged += HandleDamaged;
-        animationController.DiedClipEnd += HandleDeathClipEndEvent;
+        animationController.DiedClipEnd += HandleDeathClipEnd;
     }
 
     private void OnDisable()
     {
         stat.Died -= HandleDeath;
         stat.Damaged -= HandleDamaged;
-        animationController.DiedClipEnd -= HandleDeathClipEndEvent;
+        animationController.DiedClipEnd -= HandleDeathClipEnd;
     }
 
     public void Init(StatRulesData statRulesData, PlayerController playerController, Vector3 position)
@@ -120,7 +120,7 @@ public class MonsterController : MonoBehaviour, IDamageable
         animationController.PlayDeathClip();
     }
 
-    private void HandleDeathClipEndEvent()
+    private void HandleDeathClipEnd()
     {
         DeathFinished?.Invoke(this);
     }

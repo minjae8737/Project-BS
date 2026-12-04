@@ -56,6 +56,7 @@ public class PlayerAnimationController : MonoBehaviour
     
     public void PlayDeathClip()
     {
+        anim.updateMode = AnimatorUpdateMode.UnscaledTime;
         anim.SetTrigger(Die);
     }
     
@@ -63,6 +64,7 @@ public class PlayerAnimationController : MonoBehaviour
     {
         if (eventName == AniClipEventName.Die)
         {
+            anim.updateMode = AnimatorUpdateMode.Normal;
             DiedClipEnd?.Invoke();
         }
     }

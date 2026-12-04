@@ -29,7 +29,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     public IStatPreviewProvider StatPreviewProvider => stat;
 
     public event Action Died;
-    public event Action DeathClipEnd;
+    public event Action DeathFinished;
 
     private void Awake()
     {
@@ -65,6 +65,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         inputReader.JumpPressed += Jump;
         stat.Died += HandleDeath;
         stat.Damaged += HandleDamaged;
+        animationController.DiedClipEnd += HandleDeathFinished;
     }
 
     private void OnDisable()
@@ -72,6 +73,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         inputReader.JumpPressed -= Jump;
         stat.Died -= HandleDeath;
         stat.Damaged -= HandleDamaged;
+        animationController.DiedClipEnd -= HandleDeathFinished;
     }
 
     private void Jump()
@@ -179,8 +181,8 @@ public class PlayerController : MonoBehaviour, IDamageable
         Died?.Invoke();
     }
 
-    private void HandleDeathClipEndEvent()
+    private void HandleDeathFinished()
     {
-        DeathClipEnd?.Invoke();
+        DeathFinished?.Invoke();
     }
 }

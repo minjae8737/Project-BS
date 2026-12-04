@@ -14,6 +14,7 @@ public class UnitManager : MonoBehaviour
     public int MonsterCount => monsterManager.MonsterCount;
 
     public event Action PlayerDied; 
+    public event Action PlayerDeathFinished;
     public event Action<MonsterController> MonsterDeathFinished;
 
     private void Awake()
@@ -35,6 +36,7 @@ public class UnitManager : MonoBehaviour
         playerController.Init(statRulesData);
         
         playerController.Died += HandlePlayerDied;
+        playerController.DeathFinished += HandlePlayerDeathFinished;
     }
 
     private void OnEnable()
@@ -48,7 +50,11 @@ public class UnitManager : MonoBehaviour
         monsterManager.MonsterOutOfRange -= HandleMonsterOutOfRange;
         monsterManager.MonsterDeathFinished -= HandleMonsterDeathFinished;
 
-        if (playerController != null) playerController.Died -= HandlePlayerDied;
+        if (playerController != null)
+        {
+            playerController.Died -= HandlePlayerDied;
+            playerController.DeathFinished -= HandlePlayerDeathFinished;
+        }
     }
 
     public void SpawnMonster(MonsterType type)
@@ -80,6 +86,11 @@ public class UnitManager : MonoBehaviour
     private void HandlePlayerDied()
     {
         PlayerDied?.Invoke();
+    }
+
+    private void HandlePlayerDeathFinished()
+    {
+        PlayerDeathFinished?.Invoke();
     }
 
     private void HandleMonsterDeathFinished(MonsterController monster)
