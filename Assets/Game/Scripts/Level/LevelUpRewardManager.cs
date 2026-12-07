@@ -133,12 +133,12 @@ public class LevelUpRewardManager
     private void ShowOptions(List<RewardOption> rewardOptions)
     {
         levelUpRewardPanel.ShowRewardOption(rewardOptions);
-        levelUpRewardPanel.Show();
+        UIManager.Instance.Open(levelUpRewardPanel);
     }
 
     private void HidePanel()
     {
-        levelUpRewardPanel.Hide();
+        UIManager.Instance.Close();
     }
 
     private void HandleRewardSelected(int rewardIndex)

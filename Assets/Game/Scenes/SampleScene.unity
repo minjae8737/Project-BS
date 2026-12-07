@@ -119,6 +119,11 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &225169636 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3022137622526742433, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
+  m_PrefabInstance: {fileID: 6252234771806441525}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &304372927
 GameObject:
   m_ObjectHideFlags: 0
@@ -151,6 +156,7 @@ Transform:
   - {fileID: 673180840}
   - {fileID: 1190534375}
   - {fileID: 352339736}
+  - {fileID: 1954184002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &330585543
@@ -395,6 +401,7 @@ MonoBehaviour:
       catalog: {fileID: 11400000, guid: 7cbeb32b5e02e4060a4e3763722f4309, type: 2}
     statChangeTextGenerator:
       statChangeTextData: {fileID: 11400000, guid: 1c1640c9a9c6c49009696fbba2062d24, type: 2}
+  endDelayMs: 600
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -863,6 +870,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1421588644}
     m_Modifications:
+    - target: {fileID: 294130080421491152, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: 2886373264162215932, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -946,6 +957,14 @@ PrefabInstance:
     - target: {fileID: 3022137622526742433, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
       propertyPath: m_Name
       value: LevelUpCard (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 3022137622526742433, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 8086677391925191995, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1295,6 +1314,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1421588644}
     m_Modifications:
+    - target: {fileID: 294130080421491152, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: 2886373264162215932, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -1379,6 +1402,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: LevelUpCard (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 3022137622526742433, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 8086677391925191995, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1409,6 +1440,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1421588644}
+  - component: {fileID: 1421588647}
   - component: {fileID: 1421588645}
   - component: {fileID: 1421588646}
   m_Layer: 5
@@ -1416,7 +1448,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 0
 --- !u!224 &1421588644
 RectTransform:
@@ -1478,10 +1510,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14a138ecb1d34de5beb50996e94b59bb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelUpRewardPanel
+  closeOnEsc: 1
+  pausesTime: 1
+  inputBlockDuration: 1
+  defaultFocusTarget: {fileID: 225169636}
   optionCards:
   - {fileID: 1956792271}
   - {fileID: 1019458221}
   - {fileID: 1261706938}
+--- !u!225 &1421588647
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1421588643}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1698692486
 GameObject:
   m_ObjectHideFlags: 0
@@ -1658,12 +1706,58 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -2389600395047200988, guid: 683169d203e47479096b1c2a17760ffd, type: 3}
+--- !u!1 &1954184001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1954184002}
+  - component: {fileID: 1954184003}
+  m_Layer: 0
+  m_Name: UIManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1954184002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1954184001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 304372928}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1954184003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1954184001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 336fd10bab74437ba670ed314d6980a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIManager
+  persistAcrossScenes: 0
+  testPanel: {fileID: 1421588646}
 --- !u!114 &1956792271 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1692237973053336945, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
   m_PrefabInstance: {fileID: 6252234771806441525}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 225169636}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bd232b274c444d3cae0f5f11ac8ad336, type: 3}
@@ -3317,6 +3411,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1421588644}
     m_Modifications:
+    - target: {fileID: 294130080421491152, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: 2886373264162215932, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -3400,6 +3498,14 @@ PrefabInstance:
     - target: {fileID: 3022137622526742433, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
       propertyPath: m_Name
       value: LevelUpCard
+      objectReference: {fileID: 0}
+    - target: {fileID: 3022137622526742433, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 8086677391925191995, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

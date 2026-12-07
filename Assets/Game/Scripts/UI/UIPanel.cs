@@ -1,0 +1,59 @@
+using UnityEngine;
+
+[RequireComponent(typeof(CanvasGroup))]
+public abstract class UIPanel : MonoBehaviour
+{
+    [SerializeField] protected bool closeOnEsc;
+    [SerializeField] protected bool pausesTime;
+    [SerializeField,Min(0)] protected float inputBlockDuration;
+    [SerializeField] protected GameObject defaultFocusTarget;
+    protected GameObject lastSelected;
+    protected CanvasGroup canvasGroup;
+    
+    public bool CloseOnEsc => closeOnEsc;
+    public float InputBlockDuration => inputBlockDuration;
+    public bool PausesTime => pausesTime;
+    
+    protected void Awake()
+    {
+        canvasGroup = GetComponent<CanvasGroup>();
+    }
+
+    public void Show()
+    {
+        gameObject.SetActive(true);
+        OnShown();
+    }
+    
+    public void Hide()
+    {
+        gameObject.SetActive(false);
+        OnHidden();
+        lastSelected = null;
+    }
+    
+    protected virtual void OnShown() { }
+    protected virtual void OnHidden() { }
+    
+    public GameObject GetFocusTarget()
+    {
+        return lastSelected ? lastSelected : defaultFocusTarget;
+    }
+
+    public void SetInteractable(bool interactable, GameObject currentSelection = null)
+    {
+        canvasGroup.interactable = interactable;
+
+        if (!interactable)
+        {
+            if (currentSelection != null && currentSelection.transform.IsChildOf(transform))
+            {
+                lastSelected = currentSelection;
+            }
+            else
+            {
+                lastSelected = defaultFocusTarget;
+            }
+        }
+    }
+}

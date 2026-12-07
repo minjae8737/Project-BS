@@ -3,28 +3,20 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class LevelUpRewardPanel : MonoBehaviour
+public class LevelUpRewardPanel : UIPanel
 {
     [SerializeField] private List<RewardOptionCard> optionCards;
     public event Action<int> RewardSelected;
 
-    private void Awake()
+    protected void Awake()
     {
+        base.Awake();
+        
         for (int i = 0; i < optionCards.Count; i++)
         {
             int index = i;
             optionCards[index].GetComponent<Button>().onClick.AddListener(() => OnCardClicked(index));
         }
-    }
-
-    public void Show()
-    {
-        gameObject.SetActive(true);
-    }
-
-    public void Hide()
-    {
-        gameObject.SetActive(false);
     }
 
     public void ShowRewardOption(List<RewardOption> rewardOptions)
