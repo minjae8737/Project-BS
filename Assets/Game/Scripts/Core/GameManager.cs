@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 
+[DefaultExecutionOrder(-1)]
 public class GameManager : Singleton<GameManager>
 {
     private InputController inputController;

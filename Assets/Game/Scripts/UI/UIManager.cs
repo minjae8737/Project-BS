@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
+[DefaultExecutionOrder(-1)]
 public class UIManager : Singleton<UIManager>
 {
     private Stack<UIPanel> panels;
