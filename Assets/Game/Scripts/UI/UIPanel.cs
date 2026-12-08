@@ -35,9 +35,11 @@ public abstract class UIPanel : MonoBehaviour
     protected virtual void OnShown() { }
     protected virtual void OnHidden() { }
     
-    public GameObject GetFocusTarget()
+    public GameObject TakeFocusTarget()
     {
-        return lastSelected ? lastSelected : defaultFocusTarget;
+        GameObject selected = lastSelected;
+        lastSelected = defaultFocusTarget;
+        return selected ? selected : defaultFocusTarget;
     }
 
     public void Cover(GameObject currentSelection)
@@ -57,6 +59,5 @@ public abstract class UIPanel : MonoBehaviour
     public void Uncover()
     {
         canvasGroup.interactable = true;
-
     }
 }

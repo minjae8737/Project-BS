@@ -15,7 +15,7 @@ public class LevelUpRewardPanel : UIPanel
         for (int i = 0; i < optionCards.Count; i++)
         {
             int index = i;
-            optionCards[index].GetComponent<Button>().onClick.AddListener(() => OnCardClicked(index));
+            optionCards[index].GetComponent<Button>().onClick.AddListener(() => OnClickCard(index));
         }
     }
 
@@ -38,7 +38,7 @@ public class LevelUpRewardPanel : UIPanel
         }
     }
     
-    private void OnCardClicked(int cardIndex)
+    private void OnClickCard(int cardIndex)
     {
         RewardSelected?.Invoke(cardIndex);
     }

@@ -39,9 +39,8 @@ public class LevelUpRewardManager
 
     private async UniTaskVoid RewardRoutine(CancellationToken token)
     {
-        GameManager.Instance.RequestPause();
         isRunning = true;
-
+        bool isPanelOpened = false;
         UniTaskCompletionSource<int> tcs = null;
 
         try
@@ -58,9 +57,11 @@ public class LevelUpRewardManager
                     pendingRewardCount -= 1;
                     continue;
                 }
-                
+
                 FillDescriptions(rewardOptions);
+                if (!isPanelOpened) UIManager.Instance.Open(levelUpRewardPanel);
                 ShowOptions(rewardOptions);
+                isPanelOpened = true;
                 
                 int rewardIndex = await tcs.Task.AttachExternalCancellation(token);
 
@@ -76,10 +77,8 @@ public class LevelUpRewardManager
         finally
         {
             if (selectionTcs == tcs) selectionTcs = null;
-            HidePanel();
+            if (isPanelOpened) ClosePanel();
             isRunning = false;
-            if (GameManager.HasInstance)
-                GameManager.Instance.RequestResume();
             levelUpRewardPanel.RewardSelected -= HandleRewardSelected;
         }
     }
@@ -133,12 +132,13 @@ public class LevelUpRewardManager
     private void ShowOptions(List<RewardOption> rewardOptions)
     {
         levelUpRewardPanel.ShowRewardOption(rewardOptions);
-        UIManager.Instance.Open(levelUpRewardPanel);
+        UIManager.Instance.RefreshFocus(levelUpRewardPanel);
     }
 
-    private void HidePanel()
+    private void ClosePanel()
     {
-        UIManager.Instance.Close();
+        if (UIManager.HasInstance)
+            UIManager.Instance.Close();
     }
 
     private void HandleRewardSelected(int rewardIndex)

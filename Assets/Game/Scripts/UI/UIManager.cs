@@ -21,7 +21,7 @@ public class UIManager : Singleton<UIManager>
     {
         if (panels.TryPeek(out UIPanel prevTopPanel))
         {
-            if (prevTopPanel.Equals(panel)) return;
+            if (prevTopPanel == panel) return;
             
             prevTopPanel.Cover(EventSystem.current.currentSelectedGameObject);
         }
@@ -31,7 +31,7 @@ public class UIManager : Singleton<UIManager>
         if (panel.PausesTime) GameManager.Instance.RequestPause();
         panel.Show();
         
-        EventSystem.current.SetSelectedGameObject(panel.GetFocusTarget());
+        EventSystem.current.SetSelectedGameObject(panel.TakeFocusTarget());
     }
     
     public void Close()
@@ -49,12 +49,11 @@ public class UIManager : Singleton<UIManager>
             return;
         
         topPanel.Uncover();
-        EventSystem.current.SetSelectedGameObject(topPanel.GetFocusTarget());
+        RefreshFocus(topPanel);
     }
 
     public bool TryHandleCancel()
     {
-        
         if (panels.TryPeek(out UIPanel panel) && panel.CloseOnEsc)
         {
             Close();
@@ -62,6 +61,14 @@ public class UIManager : Singleton<UIManager>
         }
 
         return false;
+    }
+
+    public void RefreshFocus(UIPanel panel)
+    {
+        if (panels.TryPeek(out UIPanel topPanel) && topPanel == panel)
+        {
+            EventSystem.current.SetSelectedGameObject(panel.TakeFocusTarget());
+        }
     }
 
     #region Debug
