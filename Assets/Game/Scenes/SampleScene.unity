@@ -1752,6 +1752,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
   persistAcrossScenes: 0
   testPanel: {fileID: 1421588646}
+  testPanel2: {fileID: 0}
 --- !u!114 &1956792271 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1692237973053336945, guid: 08f340afbef1b4277b5d55bbf0db9640, type: 3}

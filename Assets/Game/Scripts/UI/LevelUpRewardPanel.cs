@@ -8,7 +8,7 @@ public class LevelUpRewardPanel : UIPanel
     [SerializeField] private List<RewardOptionCard> optionCards;
     public event Action<int> RewardSelected;
 
-    protected void Awake()
+    protected override void Awake()
     {
         base.Awake();
         

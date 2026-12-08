@@ -20,7 +20,9 @@ public class UIManager : Singleton<UIManager>
     {
         if (panels.TryPeek(out UIPanel prevTopPanel))
         {
-            prevTopPanel.SetInteractable(false, EventSystem.current.currentSelectedGameObject); 
+            if (prevTopPanel.Equals(panel)) return;
+            
+            prevTopPanel.Cover(EventSystem.current.currentSelectedGameObject);
         }
 
         panels.Push(panel);
@@ -45,13 +47,14 @@ public class UIManager : Singleton<UIManager>
         if (!panels.TryPeek(out UIPanel topPanel)) 
             return;
         
-        topPanel.SetInteractable(true);
+        topPanel.Uncover();
         EventSystem.current.SetSelectedGameObject(topPanel.GetFocusTarget());
     }
 
     public bool TryHandleCancel()
     {
-        if (panels.TryPeek(out UIPanel panel))
+        
+        if (panels.TryPeek(out UIPanel panel) && panel.CloseOnEsc)
         {
             Close();
             return true;

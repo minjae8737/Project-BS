@@ -14,7 +14,7 @@ public abstract class UIPanel : MonoBehaviour
     public float InputBlockDuration => inputBlockDuration;
     public bool PausesTime => pausesTime;
     
-    protected void Awake()
+    protected virtual void Awake()
     {
         canvasGroup = GetComponent<CanvasGroup>();
     }
@@ -40,20 +40,23 @@ public abstract class UIPanel : MonoBehaviour
         return lastSelected ? lastSelected : defaultFocusTarget;
     }
 
-    public void SetInteractable(bool interactable, GameObject currentSelection = null)
+    public void Cover(GameObject currentSelection)
     {
-        canvasGroup.interactable = interactable;
-
-        if (!interactable)
+        canvasGroup.interactable = false;
+        
+        if (currentSelection != null && currentSelection.transform.IsChildOf(transform))
         {
-            if (currentSelection != null && currentSelection.transform.IsChildOf(transform))
-            {
-                lastSelected = currentSelection;
-            }
-            else
-            {
-                lastSelected = defaultFocusTarget;
-            }
+            lastSelected = currentSelection;
         }
+        else
+        {
+            lastSelected = defaultFocusTarget;
+        }
+    }
+
+    public void Uncover()
+    {
+        canvasGroup.interactable = true;
+
     }
 }
