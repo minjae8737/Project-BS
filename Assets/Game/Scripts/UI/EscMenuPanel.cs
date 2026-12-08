@@ -1,3 +1,3 @@
-public class EscMenuPanel
+public class EscMenuPanel : UIPanel
 {
 }

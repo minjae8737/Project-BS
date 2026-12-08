@@ -14,6 +14,7 @@ public static class InputActionNames
     public const string PlayerMoveName = "Player/Move";
     public const string PlayerJumpName = "Player/Jump";
     public const string PlayerInteractName = "Player/Interact";
+    public const string SystemCancelName = "System/Cancel";
     
     public const string TestInteractName = "Test/Interact";
     #endregion

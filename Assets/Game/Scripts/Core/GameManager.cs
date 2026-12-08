@@ -1,14 +1,27 @@
+using System;
 using UnityEngine;
 
 public class GameManager : Singleton<GameManager>
 {
     private InputController inputController;
-    private int pauseCount = 0;
+    private int pauseCount;
+
+    public event Action CancelUnhandled; 
 
     protected override void Awake()
     {
         base.Awake();
         inputController = GetComponent<InputController>();
+    }
+
+    private void OnEnable()
+    {
+        inputController.CancelUnhandled += HandleCancelUnhandled;
+    }
+
+    private void OnDisable()
+    {
+        inputController.CancelUnhandled -= HandleCancelUnhandled;
     }
 
     private void Start()
@@ -52,6 +65,12 @@ public class GameManager : Singleton<GameManager>
     public void RequestInputUnblock()
     {
         inputController.Unblock();
+    }
+
+    private void HandleCancelUnhandled()
+    {
+        CancelUnhandled?.Invoke();
+        Debug.Log("[GameManager] UnhandledCancel 발생.");
     }
     
     #region Debug

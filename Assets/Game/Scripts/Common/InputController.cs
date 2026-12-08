@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,9 +9,13 @@ public class InputController : MonoBehaviour
     private InputActionMap systemActionMap;
     private InputActionMap testActionMap;
 
+    private InputAction cancelAction;
+
     private int blockCount;
     private bool isPaused;
 
+    public event Action CancelUnhandled;
+    
     private void Awake()
     {
         playerActionMap = InputSystem.actions.FindActionMap(InputActionNames.PlayerMapName, throwIfNotFound: true);
@@ -18,13 +23,23 @@ public class InputController : MonoBehaviour
         systemActionMap = InputSystem.actions.FindActionMap(InputActionNames.SystemMapName, throwIfNotFound: true);
         testActionMap = InputSystem.actions.FindActionMap(InputActionNames.TestMapName, throwIfNotFound: true);
 
-        blockCount = 0;
-        isPaused = false;
+        cancelAction = InputSystem.actions.FindAction(InputActionNames.SystemCancelName, throwIfNotFound: true);
+        
         testActionMap.Disable();
 
         ApplyMapState();
     }
-    
+
+    private void OnEnable()
+    {
+        cancelAction.performed += HandleCancelPerformed;
+    }
+
+    private void OnDisable()
+    {
+        cancelAction.performed -= HandleCancelPerformed;
+    }
+
     public void SetPaused(bool isPaused)
     {
         this.isPaused = isPaused;
@@ -69,6 +84,14 @@ public class InputController : MonoBehaviour
             playerActionMap.Enable();
             uiActionMap.Disable();
             systemActionMap.Enable();
+        }
+    }
+
+    private void HandleCancelPerformed(InputAction.CallbackContext context)
+    {
+        if (!UIManager.Instance.TryHandleCancel())
+        {
+            CancelUnhandled?.Invoke();
         }
     }
 }
