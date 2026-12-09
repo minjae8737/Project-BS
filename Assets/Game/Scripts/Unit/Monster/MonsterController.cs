@@ -26,6 +26,7 @@ public class MonsterController : MonoBehaviour, IDamageable
     public float SeparationRadius => separationRadius;
     public bool IsDead => stat.IsDead;
 
+    public event Action<MonsterController> Died;
     public event Action<MonsterController> DeathFinished;
 
     private void Awake()
@@ -118,6 +119,7 @@ public class MonsterController : MonoBehaviour, IDamageable
         skillTarget.SetActive(false);
         movement.SetKinematic(true);
         animationController.PlayDeathClip();
+        Died?.Invoke(this);
     }
 
     private void HandleDeathClipEnd()

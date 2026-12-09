@@ -32,6 +32,9 @@ public class StageManager : Singleton<StageManager>
     [Header("## LevelUpRewardManager")] 
     [SerializeField] private LevelUpRewardManager levelUpRewardManager;
 
+    [Header("## StageResultManager")] 
+    [SerializeField] private StageResultManager stageResultManager;
+
     [SerializeField, Min(0)] private int endDelayMs = 600;
     
     private StageState state;
@@ -58,9 +61,11 @@ public class StageManager : Singleton<StageManager>
         expItemManager.Init(playerController);
         levelManager.Init();
         levelUpRewardManager.Init(playCts.Token, playerController);
-
+        stageResultManager.Init();
+        
         unitManager.PlayerDied += HandlePlayerDied;
         unitManager.PlayerDeathFinished += HandlePlayerDeathFinished;
+        unitManager.MonsterDied += HandleMonsterDied;
         unitManager.MonsterDeathFinished += HandleMonsterDeathFinished;
         expItemManager.ExpCollected += HandleExpCollected;
         levelManager.LeveledUp += HandleLeveledUp;
@@ -169,6 +174,7 @@ public class StageManager : Singleton<StageManager>
     private void UnsubscribePlayEvents()
     {
         unitManager.PlayerDied -= HandlePlayerDied;
+        unitManager.MonsterDied -= HandleMonsterDied;
         unitManager.MonsterDeathFinished -= HandleMonsterDeathFinished;
         expItemManager.ExpCollected -= HandleExpCollected;
         levelManager.LeveledUp -= HandleLeveledUp;
@@ -187,6 +193,11 @@ public class StageManager : Singleton<StageManager>
     private void HandlePlayerDeathFinished()
     {
         playerDeathFinishedTcs?.TrySetResult();
+    }
+    
+    private void HandleMonsterDied(MonsterController monster)
+    {
+        stageResultManager.AddKill();
     }
 
     private void HandleMonsterDeathFinished(MonsterController monster)
