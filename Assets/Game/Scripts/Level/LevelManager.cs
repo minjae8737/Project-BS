@@ -12,6 +12,8 @@ public class LevelManager
     private int requiredExp;
     private int currentExp;
 
+    public int Level => level;
+    
     public event Action<int> LeveledUp;
 
     public void Init()
