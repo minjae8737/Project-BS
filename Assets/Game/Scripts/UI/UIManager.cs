@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -30,10 +32,15 @@ public class UIManager : Singleton<UIManager>
         
         if (panel.PausesTime) GameManager.Instance.RequestPause();
         panel.Show();
+
+        if (panel.InputBlockDuration > 0)
+        {
+            InputBlockRoutine(panel).Forget();
+        }
         
         EventSystem.current.SetSelectedGameObject(panel.TakeFocusTarget());
     }
-    
+
     public void Close()
     {
         if (!panels.TryPop(out UIPanel panel))
@@ -52,12 +59,18 @@ public class UIManager : Singleton<UIManager>
         RefreshFocus(topPanel);
     }
 
+    private static async UniTaskVoid InputBlockRoutine(UIPanel panel)
+    {
+        GameManager.Instance.RequestInputBlock();
+        await UniTask.Delay(TimeSpan.FromSeconds(panel.InputBlockDuration), DelayType.UnscaledDeltaTime, PlayerLoopTiming.PostLateUpdate, panel.destroyCancellationToken); // 짧은 대기 
+        GameManager.Instance.RequestInputUnblock();
+    }
+
     public bool TryHandleCancel()
     {
-        if (panels.TryPeek(out UIPanel panel) && panel.CloseOnEsc)
+        if (panels.TryPeek(out UIPanel panel))
         {
-            Close();
-            return true;
+            return panel.TryHandleCancel();
         }
 
         return false;
@@ -74,13 +87,13 @@ public class UIManager : Singleton<UIManager>
     #region Debug
 
     [ContextMenu("Open")]
-    public void OpenFromInspector()
+    private void OpenFromInspector()
     {
         Open(testPanel);
     }
 
     [ContextMenu("Close")]
-    public void CloseFromInspector()
+    private void CloseFromInspector()
     {
         Close();
     }

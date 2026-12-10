@@ -37,7 +37,13 @@ public class StageResultPanel : UIPanel
             }
         }
     }
-    
+
+    public override bool TryHandleCancel()
+    {
+        OnClickMainMenuButton();
+        return true;
+    }
+
     private void OnClickRetryButton()
     {
         Debug.Log("스테이지 다시 시작");

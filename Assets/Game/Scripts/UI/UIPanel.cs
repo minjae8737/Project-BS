@@ -7,6 +7,7 @@ public abstract class UIPanel : MonoBehaviour
     [SerializeField] protected bool pausesTime;
     [SerializeField,Min(0)] protected float inputBlockDuration;
     [SerializeField] protected GameObject defaultFocusTarget;
+    
     protected GameObject lastSelected;
     protected CanvasGroup canvasGroup;
     
@@ -30,6 +31,16 @@ public abstract class UIPanel : MonoBehaviour
         gameObject.SetActive(false);
         OnHidden();
         lastSelected = null;
+    }
+    
+    public virtual bool TryHandleCancel()
+    {
+        if (closeOnEsc)
+        {
+            UIManager.Instance.Close();
+        }
+
+        return closeOnEsc;
     }
     
     protected virtual void OnShown() { }
