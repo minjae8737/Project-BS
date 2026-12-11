@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,6 +10,8 @@ public class StageResultPanel : UIPanel
     [SerializeField] private TMP_Text text;
     [SerializeField] private AbilitySlotView[] abilitySlotViews;
 
+    public event Action<StageResultChoice> ChoiceSelected;
+    
     protected override void Awake()
     {
         base.Awake();
@@ -47,10 +50,12 @@ public class StageResultPanel : UIPanel
     private void OnClickRetryButton()
     {
         Debug.Log("스테이지 다시 시작");
+        ChoiceSelected?.Invoke(StageResultChoice.Retry);
     }
 
     private void OnClickMainMenuButton()
     {
         Debug.Log("확인");
+        ChoiceSelected?.Invoke(StageResultChoice.MainMenu);
     }
 }

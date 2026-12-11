@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -80,6 +79,11 @@ public class StageManager : Singleton<StageManager>
     {
         StageEndReason endReason = await PlayRoutine(playCts.Token);
         await EndRoutine(endCts.Token, endReason);
+        StageResultChoice resultChoice = await stageResultManager.ShowResultRoutine(
+            playerController.Abilities.AbilitySlots,
+            levelManager.Level,
+            stageElapsed);
+        Debug.Log(resultChoice);
     }
 
     private async UniTask<StageEndReason> PlayRoutine(CancellationToken token)
@@ -235,10 +239,10 @@ public class StageManager : Singleton<StageManager>
     [ContextMenu("ShowResult")]
     private void ShowResultFromInspector()
     {
-        stageResultManager.ShowStageResultPanel(
+        stageResultManager.ShowResultRoutine(
             playerController.Abilities.AbilitySlots,
             levelManager.Level,
-            stageElapsed);
+            stageElapsed).Forget();
     }
 
     #endregion

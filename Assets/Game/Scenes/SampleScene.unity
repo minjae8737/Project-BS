@@ -306,9 +306,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80af07fcc60c49f6866b8f63282ec99d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageResultPanel
-  closeOnEsc: 0
+  closeOnEsc: 1
   pausesTime: 1
-  inputBlockDuration: 0
+  inputBlockDuration: 1
   defaultFocusTarget: {fileID: 760280152}
   retryButton: {fileID: 1959378237}
   mainMenuButton: {fileID: 760280154}
@@ -1443,7 +1443,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EscMenuPanel
   closeOnEsc: 1
   pausesTime: 1
-  inputBlockDuration: 0
+  inputBlockDuration: 0.2
   defaultFocusTarget: {fileID: 182618874}
   resumeButton: {fileID: 182618876}
 --- !u!1 &427922014
@@ -2984,7 +2984,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelUpRewardPanel
   closeOnEsc: 0
   pausesTime: 1
-  inputBlockDuration: 1
+  inputBlockDuration: 0.7
   defaultFocusTarget: {fileID: 225169636}
   optionCards:
   - {fileID: 1956792271}
