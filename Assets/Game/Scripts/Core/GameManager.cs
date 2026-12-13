@@ -1,18 +1,27 @@
 using System;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Assertions;
 
 [DefaultExecutionOrder(-1)]
 public class GameManager : Singleton<GameManager>
 {
-    private InputController inputController;
-    private int pauseCount;
+    [SerializeField] private StageData stageData;
 
-    public event Action CancelUnhandled; 
+    private InputController inputController;
+    private SceneLoader sceneLoader;
+    private int pauseCount;
+    private bool isSceneLoding;
+
+    public event Action CancelUnhandled;
 
     protected override void Awake()
     {
         base.Awake();
         inputController = GetComponent<InputController>();
+        sceneLoader = new SceneLoader();
+
+        Assert.IsNotNull(stageData, "[GameManager] stageData가 null 입니다.");
     }
 
     private void OnEnable()
@@ -27,8 +36,19 @@ public class GameManager : Singleton<GameManager>
 
     private void Start()
     {
-        //FIXME 씬 추가되면 변경
-        StageManager.Instance.Init();
+        sceneLoader.LoadScene(SceneNames.Main).Forget();
+    }
+
+    public async UniTaskVoid RequestStartStage()
+    {
+        if (isSceneLoding) return;
+        
+        isSceneLoding = true;
+        await sceneLoader.LoadScene(SceneNames.Stage);
+        isSceneLoding = false;
+        
+        StageResultChoice resultChoice = await StageManager.Instance.StartStage(stageData);
+        Debug.Log($"결과창 선택 : {resultChoice} ");
     }
 
     public void RequestPause()
@@ -73,7 +93,7 @@ public class GameManager : Singleton<GameManager>
         CancelUnhandled?.Invoke();
         Debug.Log("[GameManager] UnhandledCancel 발생.");
     }
-    
+
     #region Debug
 
     [ContextMenu("Input/Pause")]

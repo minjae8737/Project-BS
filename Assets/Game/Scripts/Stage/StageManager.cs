@@ -1,7 +1,6 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.Assertions;
 
 public enum StageState
 {
@@ -18,7 +17,6 @@ public enum StageEndReason
 
 public class StageManager : Singleton<StageManager>
 {
-    [SerializeField] private StageData stageData;
     [SerializeField] private UnitManager unitManager;
     [SerializeField] private ExpItemManager expItemManager;
     [SerializeField] private PlayerController playerController;
@@ -43,15 +41,8 @@ public class StageManager : Singleton<StageManager>
     private float stageElapsed;
     private UniTaskCompletionSource<StageEndReason> endReasonTcs;
     private UniTaskCompletionSource playerDeathFinishedTcs;
-
-    protected override void Awake()
-    {
-        base.Awake();
-
-        Assert.IsNotNull(stageData, "[StageManager] stageData가 null 입니다.");
-    }
-
-    public void Init()
+    
+    private void Init()
     {
         playCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
         endCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
@@ -69,24 +60,30 @@ public class StageManager : Singleton<StageManager>
         unitManager.MonsterDeathFinished += HandleMonsterDeathFinished;
         expItemManager.ExpCollected += HandleExpCollected;
         levelManager.LeveledUp += HandleLeveledUp;
-
-        //FIXME Test 코드
-        SetState(StageState.Ready);
-        StageRoutine().Forget();
     }
 
-    public async UniTaskVoid StageRoutine()
+    public async UniTask<StageResultChoice> StartStage(StageData stageData)
     {
-        StageEndReason endReason = await PlayRoutine(playCts.Token);
+        Init();
+        SetState(StageState.Ready);
+        StageResultChoice resultChoice = await StageRoutine(stageData);
+        
+        return resultChoice;
+    }
+
+    private async UniTask<StageResultChoice> StageRoutine(StageData stageData)
+    {
+        StageEndReason endReason = await PlayRoutine(stageData, playCts.Token);
         await EndRoutine(endCts.Token, endReason);
         StageResultChoice resultChoice = await stageResultManager.ShowResultRoutine(
             playerController.Abilities.AbilitySlots,
             levelManager.Level,
             stageElapsed);
-        Debug.Log(resultChoice);
+
+        return resultChoice;
     }
 
-    private async UniTask<StageEndReason> PlayRoutine(CancellationToken token)
+    private async UniTask<StageEndReason> PlayRoutine(StageData stageData, CancellationToken token)
     {
         SetState(StageState.Ongoing);
         waveManager.WaveRoutine(token, stageData).Forget();
@@ -99,7 +96,7 @@ public class StageManager : Singleton<StageManager>
             tcs = new UniTaskCompletionSource<StageEndReason>();
             endReasonTcs = tcs;
 
-            TickTimer(token).Forget();
+            TickTimer(stageData.LimitTime, token).Forget();
             StageEndReason endReason = await tcs.Task.AttachExternalCancellation(token);
 
             GameManager.Instance.RequestPause();
@@ -116,10 +113,9 @@ public class StageManager : Singleton<StageManager>
         }
     }
 
-    private async UniTask TickTimer(CancellationToken token)
+    private async UniTask TickTimer(float stageLimitTime, CancellationToken token)
     {
         stageElapsed = 0f;
-        float stageLimitTime = stageData.LimitTime;
 
         while (stageElapsed < stageLimitTime)
         {
