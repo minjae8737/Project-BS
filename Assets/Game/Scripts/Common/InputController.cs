@@ -2,6 +2,12 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+public enum BaseInputMode
+{
+    Menu,
+    Gameplay,
+}
+
 public class InputController : MonoBehaviour
 {
     private InputActionMap playerActionMap;
@@ -13,6 +19,7 @@ public class InputController : MonoBehaviour
 
     private int blockCount;
     private bool isPaused;
+    private BaseInputMode baseInputMode;
 
     public event Action CancelUnhandled;
     
@@ -38,6 +45,19 @@ public class InputController : MonoBehaviour
     private void OnDisable()
     {
         cancelAction.performed -= HandleCancelPerformed;
+    }
+
+    public void ResetState()
+    {
+        blockCount = 0;
+        isPaused = false;
+        ApplyMapState();
+    }
+
+    public void SetBaseInputMode(BaseInputMode mode)
+    {
+        baseInputMode = mode;
+        ApplyMapState();
     }
 
     public void SetPaused(bool isPaused)
@@ -79,11 +99,21 @@ public class InputController : MonoBehaviour
             uiActionMap.Enable();
             systemActionMap.Enable();
         }
-        else 
+        else
         {
-            playerActionMap.Enable();
-            uiActionMap.Disable();
-            systemActionMap.Enable();
+            switch (baseInputMode)
+            {
+                case BaseInputMode.Menu:
+                    playerActionMap.Disable();
+                    uiActionMap.Enable();
+                    systemActionMap.Enable();
+                    break;
+                case BaseInputMode.Gameplay:
+                    playerActionMap.Enable();
+                    uiActionMap.Disable();
+                    systemActionMap.Enable();
+                    break;
+            }
         }
     }
 

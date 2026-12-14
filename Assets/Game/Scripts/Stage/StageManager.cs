@@ -42,10 +42,10 @@ public class StageManager : Singleton<StageManager>
     private UniTaskCompletionSource<StageEndReason> endReasonTcs;
     private UniTaskCompletionSource playerDeathFinishedTcs;
     
-    private void Init()
+    private void Init(CancellationToken token)
     {
-        playCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
-        endCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
+        playCts = CancellationTokenSource.CreateLinkedTokenSource(token, destroyCancellationToken);
+        endCts = CancellationTokenSource.CreateLinkedTokenSource(token, destroyCancellationToken);
 
         unitManager.Init(playerController);
         waveManager.Init(unitManager);
@@ -62,9 +62,9 @@ public class StageManager : Singleton<StageManager>
         levelManager.LeveledUp += HandleLeveledUp;
     }
 
-    public async UniTask<StageResultChoice> StartStage(StageData stageData)
+    public async UniTask<StageResultChoice> StartStage(StageData stageData, CancellationToken token)
     {
-        Init();
+        Init(token);
         SetState(StageState.Ready);
         StageResultChoice resultChoice = await StageRoutine(stageData);
         

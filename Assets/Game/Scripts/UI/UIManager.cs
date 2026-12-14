@@ -9,14 +9,16 @@ public class UIManager : Singleton<UIManager>
 {
     private Stack<UIPanel> panels;
     
-    //FIXME Test
-    [SerializeField] private UIPanel testPanel;
-    
     protected override void Awake()
     {
         base.Awake();
 
         panels = new();
+    }
+    
+    public void ClearStack()
+    {
+        panels.Clear();
     }
     
     public void Open(UIPanel panel)
@@ -83,20 +85,4 @@ public class UIManager : Singleton<UIManager>
             EventSystem.current.SetSelectedGameObject(panel.TakeFocusTarget());
         }
     }
-
-    #region Debug
-
-    [ContextMenu("Open")]
-    private void OpenFromInspector()
-    {
-        Open(testPanel);
-    }
-
-    [ContextMenu("Close")]
-    private void CloseFromInspector()
-    {
-        Close();
-    }
-    
-    #endregion
 }
