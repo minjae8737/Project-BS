@@ -7,7 +7,8 @@ public class PlayerController : MonoBehaviour, IDamageable
 {
     [SerializeField] private Transform cameraTransform;
     [SerializeField, Min(0)] private float height;
-
+    [SerializeField, Min(0)] private float invincibilityDuration; // 무적시간
+    
     //FIXME 임시 시작 스킬
     [SerializeField] private List<AbilityData> startingAbilities;
 
@@ -18,6 +19,10 @@ public class PlayerController : MonoBehaviour, IDamageable
     private UnitStat stat;
     private PlayerSkills skills;
     private SkillTarget skillTarget;
+    private HitFlash hitFlash;
+    
+    private bool isInvincible;
+    private float invincibilityElapsed;
 
     public Vector3 MoveDir => movement.MoveDir;
     public float Radius => movement.Radius;
@@ -39,10 +44,12 @@ public class PlayerController : MonoBehaviour, IDamageable
         stat = GetComponent<UnitStat>();
         skills = GetComponent<PlayerSkills>();
         skillTarget = GetComponentInChildren<SkillTarget>();
+        hitFlash = GetComponentInChildren<HitFlash>();
         abilities = new();
 
         Assert.IsNotNull(cameraTransform, $"{gameObject.name} 에 cameraTransform이 할당 되어야합니다.");
         Assert.IsNotNull(skillTarget, $"{gameObject.name} 에 skillTarget이 할당 되어야합니다.");
+        Assert.IsNotNull(hitFlash, $"{gameObject.name} 에 hitFlash이 할당 되어야합니다.");
     }
 
     public void Init(StatRulesData statRulesData)
@@ -53,6 +60,9 @@ public class PlayerController : MonoBehaviour, IDamageable
         skillTarget.SetActive(true);
         skillTarget.Init(this);
 
+        isInvincible = false;
+        invincibilityElapsed = 0f;
+        
         //FIXME 임시 코드
         foreach (AbilityData data in startingAbilities)
         {
@@ -97,6 +107,9 @@ public class PlayerController : MonoBehaviour, IDamageable
         // 스킬
         skills.Tick(transform.position, transform.forward, statDto, deltaTime);
 
+        // 무적
+        InvincibilityTick(deltaTime);
+        
         // 이동
         Vector3 moveDir = ToWorldDirection(inputReader.MoveInput);
 
@@ -124,7 +137,23 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     public void TakeDamage(float rawDamage)
     {
+        if (isInvincible) return;
+        
         stat.TakeDamage(rawDamage);
+    }
+
+    private void InvincibilityTick(float deltaTime)
+    {
+        if (isInvincible)
+        {
+            invincibilityElapsed += deltaTime;
+            
+            if (invincibilityElapsed >= invincibilityDuration)
+            {
+                invincibilityElapsed = 0f;
+                isInvincible = false;
+            }
+        }
     }
 
     public void ApplyAbility(AbilityData abilityData)
@@ -168,9 +197,13 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private void HandleDamaged(int damage)
     {
+        if (damage <= 0) return;
+        isInvincible = true;
+        
         Vector3 position = transform.position;
         position.y += height;
 
+        hitFlash.Play();
         DamageTextSpawner.Instance.Show(position, damage);
     }
 

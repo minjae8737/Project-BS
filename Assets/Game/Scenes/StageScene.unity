@@ -2130,6 +2130,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cameraTransform: {fileID: 330585546}
   height: 3
+  invincibilityDuration: 1
   startingAbilities:
   - {fileID: 11400000, guid: 3317e26c99e494a2a903ebcad96aedc7, type: 2}
   - {fileID: 11400000, guid: 369104db8eaac483aa90031d5dd10b14, type: 2}
@@ -5481,7 +5482,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   flashMaterial: {fileID: 2100000, guid: a8cb6f59cb8d841d8bcc96ea818a2d74, type: 2}
-  duration: 0.2
+  duration: 0.1
 --- !u!1 &5992695101041049178
 GameObject:
   m_ObjectHideFlags: 0

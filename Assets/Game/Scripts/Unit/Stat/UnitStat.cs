@@ -70,6 +70,7 @@ public class UnitStat : MonoBehaviour, IStatPreviewProvider
         if (IsDead) return;
 
         int damage = DamageCalculator.CalculateDamage(rawDamage, statSlots[StatType.Defence].FinalValue);
+        
         Hp -= damage;
         
         Damaged?.Invoke(damage);
