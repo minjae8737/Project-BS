@@ -13,17 +13,33 @@ MonoBehaviour:
   m_Name: Player Stat Data
   m_EditorClassIdentifier: 
   stats:
-  - StatType: 0
-    Value: 10
-  - StatType: 1
-    Value: 5
-  - StatType: 2
-    Value: 5
-  - StatType: 3
-    Value: 20
-  - StatType: 4
-    Value: 0
-  - StatType: 5
-    Value: 5
-  - StatType: 6
-    Value: 1
+  - statTypeName: AttackPower
+    type: 0
+    value: 10
+  - statTypeName: Defence
+    type: 1
+    value: 5
+  - statTypeName: CriticalRate
+    type: 2
+    value: 0
+  - statTypeName: MaxHp
+    type: 3
+    value: 100
+  - statTypeName: HpRegeneration
+    type: 4
+    value: 0
+  - statTypeName: MoveSpeed
+    type: 5
+    value: 5
+  - statTypeName: PickupRadius
+    type: 6
+    value: 1
+  - statTypeName: CooldownReduction
+    type: 7
+    value: 0
+  - statTypeName: Area
+    type: 8
+    value: 1
+  - statTypeName: Amount
+    type: 9
+    value: 0

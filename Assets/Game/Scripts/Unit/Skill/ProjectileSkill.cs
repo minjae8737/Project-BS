@@ -1,16 +1,22 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ProjectileSkill : Skill
+public class ProjectileSkill : Skill, IProjectileLauncher
 {
     private List<Projectile> projectiles = new();
     private Collider[] targets = new Collider[32];
 
     private ProjectileSkillData projectileData;
+    private ProjectileSkillStats currentStats;
+    private FiringMode firingMode;
+    
+    protected override float CurrentCooldownReductionRate => currentStats.CooldownReductionRate;
 
     public ProjectileSkill(ProjectileSkillData data) : base(data)
     {
         projectileData = data;
+        firingMode = projectileData.FiringModeData.CreateFiringMode(this);
+        SetLevel(1);
     }
 
     private Projectile GetProjectile()
@@ -20,51 +26,68 @@ public class ProjectileSkill : Skill
 
         return newProjectile;
     }
-    
+
+    protected override void OnLevelChanged(int level)
+    {
+        if (projectileData.TryCalculateSkillStats(level, out var newStats))
+        {
+            currentStats = newStats;
+        }
+        else
+        {
+            Debug.LogError($"[ProjectileSkill] {projectileData.DisplayName} 레벨 변경 실패. 실패 Level : {level}");
+        }
+    }
+
     protected override bool TryExecute(SkillContext context)
     {
-        int targetCount = Physics.OverlapSphereNonAlloc(context.SkillStartPos, projectileData.Range, targets, projectileData.TargetLayer);
+        var nearestTarget = FindNearestTarget(context);
 
-        if (targetCount > 0)
+        if (nearestTarget != null)
         {
-            var nearestTarget = FindNearestTarget(context, targetCount);
-
-            SpawnProjectile(context, nearestTarget);
+            firingMode.Execute(context, currentStats.Quantity + context.PlayerStatDto.Amount);
             return true;
         }
-        
+
         return false;
     }
 
-    private Collider FindNearestTarget(SkillContext context, int targetCount)
+    public Collider FindNearestTarget(SkillContext context)
     {
-        Collider nearestTarget = targets[0];
-        float nearestSqr = (nearestTarget.transform.position - context.SkillStartPos).sqrMagnitude;
+        int targetCount = Physics.OverlapSphereNonAlloc(context.SkillStartPos, projectileData.AttackRange, targets, projectileData.TargetLayer);
 
-        for (int i = 1; i < targetCount; i++)
+        if (targetCount > 0)
         {
-            float targetSqr = (targets[i].transform.position - context.SkillStartPos).sqrMagnitude;
-            if (nearestSqr > targetSqr)
+            Collider nearestTarget = targets[0];
+            float nearestSqr = (nearestTarget.transform.position - context.SkillStartPos).sqrMagnitude;
+
+            for (int i = 1; i < targetCount; i++)
             {
-                nearestTarget = targets[i];
-                nearestSqr = targetSqr;
+                float targetSqr = (targets[i].transform.position - context.SkillStartPos).sqrMagnitude;
+                if (nearestSqr > targetSqr)
+                {
+                    nearestTarget = targets[i];
+                    nearestSqr = targetSqr;
+                }
             }
+
+            return nearestTarget;
         }
 
-        return nearestTarget;
+        return null;
     }
 
-    private void SpawnProjectile(SkillContext context, Collider nearestTarget)
+    public void SpawnProjectile(SkillContext context, Vector3 moveDir)
     {
         Projectile newProjectile = GetProjectile();
-        Vector3 moveDir = (nearestTarget.transform.position - context.SkillStartPos).normalized;
         newProjectile.Init(
-            context.AttackPower * projectileData.DamagePer,
+            context.PlayerStatDto.AttackPower * currentStats.DamagePer,
             context.SkillStartPos,
             moveDir,
-            projectileData.Speed,
-            projectileData.MaxDistance,
-            projectileData.Penetration,
+            currentStats.Speed,
+            currentStats.MaxDistance,
+            currentStats.Size * context.PlayerStatDto.Area,
+            currentStats.Penetration,
             projectileData.TargetLayer,
             projectileData.ObstacleLayer);
     }
@@ -74,7 +97,7 @@ public class ProjectileSkill : Skill
         for (int i = projectiles.Count - 1; i >= 0; i--)
         {
             projectiles[i].Tick(deltaTime);
-
+            
             if (projectiles[i].IsReached)
             {
                 int lastIndex = projectiles.Count - 1;
@@ -83,5 +106,17 @@ public class ProjectileSkill : Skill
                 projectiles.RemoveAt(lastIndex);
             }
         }
+
+        firingMode.Tick(deltaTime);
+    }
+
+    public override void Reset()
+    {
+        for (int i = 0; i < projectiles.Count; i++)
+        {
+            PoolManager.Instance.Release(projectiles[i]);
+        }
+        projectiles.Clear();
+        firingMode.Reset();
     }
 }

@@ -8,17 +8,37 @@ public enum StatRoundingMode
 }
 
 [Serializable]
-public class StatRule
+public class StatRule : IEnumRow<StatType>
 {
-    public StatType StatType;
-    public StatRoundingMode StatRoundingMode;
-    public float MinValue;
+    [SerializeField] private string statTypeName;
+    [SerializeField, HideInInspector] private StatType statType;
+    [SerializeField] private StatModifierType statModifierType;
+    [SerializeField] private StatRoundingMode statRoundingMode;
+    [SerializeField] private float minValue;
+    
+    public string StatTypeName => statTypeName;
+    public StatType Type => statType;
+    public StatModifierType StatModifierType => statModifierType;
+    public StatRoundingMode StatRoundingMode => statRoundingMode;
+    public float MinValue => minValue;
+
+    public StatRule() { }
+
+
+    public StatRule(StatType type, StatModifierType statModifierType, StatRoundingMode statRoundingMode, float minValue)
+    {
+        statType = type;
+        this.statModifierType = statModifierType;
+        this.statRoundingMode = statRoundingMode;
+        this.minValue = minValue;
+        RefreshName();
+    }
 
     public float Apply(float value)
     {
-        value = Mathf.Max(value, MinValue);
+        value = Mathf.Max(value, minValue);
         
-        switch (StatRoundingMode)
+        switch (statRoundingMode)
         {
             case StatRoundingMode.Round:
                 value = (float)Math.Round(value, MidpointRounding.AwayFromZero);
@@ -26,5 +46,10 @@ public class StatRule
         }
 
         return value;
+    }
+
+    public void RefreshName()
+    {
+        statTypeName = statType.ToString();
     }
 }
