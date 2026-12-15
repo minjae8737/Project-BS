@@ -36,14 +36,27 @@ public class StatSlot
         isDirty = true;
     }
 
+    public bool TryGetModifierPreview(StatModifier modifier, out float resultValue)
+    {
+        if (modifier == null || modifier.StatType != rule.Type)
+        {
+            Debug.LogError($"StatSlot: {rule.Type} 스탯 미리보기 적용 실패");
+            resultValue = -1f;
+            return false;
+        }
+
+        resultValue = CalculateStatValue(modifier);
+        return true;
+    }
+
     public void AddModifier(StatModifier modifier)
     {
-        if (modifier == null)
+        if (modifier == null || modifier.StatType != rule.Type)
         {
-            Debug.LogError($"StatSlot: {rule.StatType} 스탯 적용 실패");
+            Debug.LogError($"StatSlot: {rule.Type} 스탯 적용 실패");
             return;
         }
-        
+
         isDirty = true;
         modifiers.Add(modifier);
     }
@@ -62,28 +75,48 @@ public class StatSlot
 
     private void ApplyModifiers()
     {
-        if (isDirty)
+        finalValue = CalculateStatValue();
+
+        isDirty = false;
+    }
+
+    private float CalculateStatValue(StatModifier additionalModifier = null)
+    {
+        float flatValue = 0f;
+        float percentAddValue = 0f;
+        float percentMulValue = 1f;
+
+        foreach (StatModifier modifier in modifiers)
         {
-            float flatValue = 0f;
-            float percentValue = 0f;
+            Accumulate(modifier);
+        }
 
-            foreach (StatModifier modifier in modifiers)
+        if (additionalModifier != null)
+        {
+            Accumulate(additionalModifier);
+        }
+        
+        float statValue = (baseValue + flatValue) * (1 + percentAddValue) * percentMulValue;
+
+        return rule.Apply(statValue);
+
+        void Accumulate(StatModifier modifier)
+        {
+            switch (rule.StatModifierType)
             {
-                switch (modifier.StatModifierType)
-                {
-                    case StatModifierType.Flat:
-                        flatValue += modifier.Value;
-                        break;
-                    case StatModifierType.Percent:
-                        percentValue += modifier.Value;
-                        break;
-                }
+                case StatModifierType.Flat:
+                    flatValue += modifier.InputValue;
+                    break;
+                case StatModifierType.PercentAdd:
+                    percentAddValue += modifier.InputValue / 100f;
+                    break;
+                case StatModifierType.PercentMul:
+                    percentMulValue *= 1 + modifier.InputValue / 100f;
+                    break;
+                default:
+                    Debug.LogError($"[{this} {rule.Type}] StatModifierType이 계산되지 않는 타입입니다.");
+                    break;
             }
-
-            float statValue = (baseValue + flatValue) * (1 + percentValue);
-            finalValue = rule.Apply(statValue);
-
-            isDirty = false;
         }
     }
 }

@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveData
   types: 01000000
   spawnDelay: 0.5
-  minMonsterCount: 30
+  minMonsterCount: 5
