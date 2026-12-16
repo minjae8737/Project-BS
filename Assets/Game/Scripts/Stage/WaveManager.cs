@@ -11,10 +11,12 @@ public class WaveManager
     private float stageElapsed;
     private UnitManager unitManager;
 
-    [SerializeField] private int maxMonsterCount = 200;
-    [SerializeField] private int maxSpawnPerDelay = 5;
-    [SerializeField] private float maxSpawnDelay = 0.02f;
-        
+    [SerializeField, Min(0)] private int maxMonsterCount = 200;
+    [SerializeField, Min(0)] private int maxSpawnPerDelay = 5;
+    [SerializeField, Min(0)] private float maxSpawnDelay = 0.02f;
+    [SerializeField, Min(0)] private float maxHpPercentPerMinute = 10f;
+    [SerializeField, Min(0)] private float attackPowerPercentPerMinute = 2.8f;
+    
     public void Init(UnitManager unitManager)
     {
         this.unitManager = unitManager;
@@ -112,7 +114,7 @@ public class WaveManager
         {
             if (unitManager.MonsterCount >= maxMonsterCount) break;
 
-            unitManager.SpawnMonster(type);
+            unitManager.SpawnMonster(type, CalculateMonsterScaling());
         }
     }
 
@@ -129,7 +131,7 @@ public class WaveManager
 
             int typeIndex = i % wave.Data.Types.Count;
 
-            unitManager.SpawnMonster(wave.Data.Types[typeIndex]);
+            unitManager.SpawnMonster(wave.Data.Types[typeIndex], CalculateMonsterScaling());
             frameSpawnCount++;
 
             if (frameSpawnCount >= maxSpawnPerDelay)
@@ -150,7 +152,7 @@ public class WaveManager
         {
             for (int i = 0; i < spawnEvent.Data.SpawnCount; i++)
             {
-                unitManager.SpawnMonster(spawnEvent.Data.Type);
+                unitManager.SpawnMonster(spawnEvent.Data.Type, CalculateMonsterScaling());
                 frameSpawnCount++;
 
                 if (frameSpawnCount >= maxSpawnPerDelay)
@@ -171,5 +173,15 @@ public class WaveManager
     public void SetStageElapsed(float elapsed)
     {
         stageElapsed = elapsed;
+    }
+
+    private MonsterScaling CalculateMonsterScaling()
+    {
+        float minutes = stageElapsed / 60f;
+        
+        return new MonsterScaling(
+            maxHpBonusPercent: maxHpPercentPerMinute * minutes,
+            attackPowerBonusPercent: attackPowerPercentPerMinute * minutes
+        );
     }
 }

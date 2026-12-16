@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: "\uD654\uC0B4"
   icon: {fileID: 0}
   description: "\uBC14\uB77C\uBCF4\uB294 \uBC29\uD5A5\uC73C\uB85C \uBC1C\uC0AC\uD569\uB2C8\uB2E4."
-  damagePer: 1.5
+  damagePer: 1.1
   cooldown: 1
   attackRange: 40
   targetLayer:

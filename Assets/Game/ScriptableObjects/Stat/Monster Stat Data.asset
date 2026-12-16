@@ -15,7 +15,7 @@ MonoBehaviour:
   stats:
   - statTypeName: AttackPower
     type: 0
-    value: 5
+    value: 11
   - statTypeName: Defence
     type: 1
     value: 0
@@ -24,13 +24,13 @@ MonoBehaviour:
     value: 0
   - statTypeName: MaxHp
     type: 3
-    value: 20
+    value: 7
   - statTypeName: HpRegeneration
     type: 4
     value: 0
   - statTypeName: MoveSpeed
     type: 5
-    value: 2
+    value: 3
   - statTypeName: PickupRadius
     type: 6
     value: 0

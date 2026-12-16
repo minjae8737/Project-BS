@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Assertions;
 
@@ -55,9 +56,10 @@ public class MonsterController : MonoBehaviour, IDamageable
         animationController.DiedClipEnd -= HandleDeathClipEnd;
     }
 
-    public void Init(StatRulesData statRulesData, PlayerController playerController, Vector3 position)
+    public void Init(StatRulesData statRulesData, PlayerController playerController, Vector3 position, MonsterScaling monsterScaling)
     {
         stat.Init(statRulesData);
+        ApplyScaling(monsterScaling);
         skillTarget.SetActive(true);
         skillTarget.Init(this);
         hitFlash.Stop();
@@ -67,6 +69,16 @@ public class MonsterController : MonoBehaviour, IDamageable
         col.enabled = true;
         movement.SetKinematic(false);
         attackTimer = 0f;
+    }
+
+    private void ApplyScaling(MonsterScaling monsterScaling)
+    {
+        StatModifier attackPowerModifier = new StatModifier(StatType.AttackPower, monsterScaling.AttackPowerBonusPercent);
+        StatModifier maxHpModifier = new StatModifier(StatType.MaxHp, monsterScaling.MaxHpBonusPercent);
+
+        IReadOnlyList<StatModifier> modifiers = new[] { attackPowerModifier, maxHpModifier };
+        
+        stat.AddModifiers(modifiers);
     }
 
     public void SetPosition(Vector3 position)

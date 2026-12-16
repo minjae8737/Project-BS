@@ -60,11 +60,11 @@ public class UnitManager : MonoBehaviour
         }
     }
 
-    public void SpawnMonster(MonsterType type)
+    public void SpawnMonster(MonsterType type, MonsterScaling monsterScaling)
     {
         if (posCalculator.TryGetMonsterPosition(playerController.transform.position, spawnRange, out var position))
         {
-            monsterManager.Spawn(type, position);
+            monsterManager.Spawn(type, position, monsterScaling);
         }
         else
         {

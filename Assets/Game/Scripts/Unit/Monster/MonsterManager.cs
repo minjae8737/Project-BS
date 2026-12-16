@@ -125,12 +125,12 @@ public class MonsterManager : MonoBehaviour
         }
     }
 
-    public void Spawn(MonsterType type, Vector3 position)
+    public void Spawn(MonsterType type, Vector3 position, MonsterScaling monsterScaling)
     {
         if (prefabDic.TryGetValue(type, out MonsterController prefab))
         {
             MonsterController monster = PoolManager.Instance.Get(prefab);
-            monster.Init(statRulesData, playerController, position);
+            monster.Init(statRulesData, playerController, position, monsterScaling);
             monster.Died += HandleMonsterDied;
             monster.DeathFinished += HandleDeathFinishedMonster;
             monsters.Add(monster);
