@@ -25,6 +25,7 @@ public class UnitStat : MonoBehaviour, IStatPreviewProvider
     }
     
     public float AttackPower => statSlots[StatType.AttackPower].FinalValue;
+    public float CriticalRate => statSlots[StatType.CriticalRate].FinalValue;
     public float MoveSpeed => statSlots[StatType.MoveSpeed].FinalValue;
     public float BaseMoveSpeed => statSlots[StatType.MoveSpeed].BaseValue;
     public float PickupRadius => statSlots[StatType.PickupRadius].FinalValue;
@@ -34,7 +35,7 @@ public class UnitStat : MonoBehaviour, IStatPreviewProvider
     public bool IsDead => hp <= 0;
     
     public event Action Died;
-    public event Action<int> Damaged;
+    public event Action<int, bool> Damaged;
 
     private void Awake()
     {
@@ -65,15 +66,16 @@ public class UnitStat : MonoBehaviour, IStatPreviewProvider
         hp = (int)statSlots[StatType.MaxHp].FinalValue;
     }
 
-    public void TakeDamage(float rawDamage)
+    public void TakeDamage(float rawDamage, float criticalRate)
     {
         if (IsDead) return;
 
-        int damage = DamageCalculator.CalculateDamage(rawDamage, statSlots[StatType.Defence].FinalValue);
+        bool isCritical = DamageCalculator.DecideIsCritical(criticalRate);
+        int damage = DamageCalculator.CalculateDamage(rawDamage, statSlots[StatType.Defence].FinalValue, isCritical);
         
         Hp -= damage;
-        
-        Damaged?.Invoke(damage);
+
+        Damaged?.Invoke(damage, isCritical);
         
         if (IsDead) 
             Died?.Invoke();

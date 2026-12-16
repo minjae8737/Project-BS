@@ -4,6 +4,7 @@ public class Projectile : MonoBehaviour
 {
     [SerializeField] private Transform modelTr;
     private float damage;
+    private float criticalRate;
     private Vector3 moveDir;
     private float speed;
     private float maxDistance;
@@ -23,6 +24,7 @@ public class Projectile : MonoBehaviour
 
     public void Init(
         float damage,
+        float criticalRate,
         Vector3 startPos,
         Vector3 moveDir,
         float speed,
@@ -36,6 +38,7 @@ public class Projectile : MonoBehaviour
         modelTr.rotation = Quaternion.LookRotation(moveDir);
 
         this.damage = damage;
+        this.criticalRate = criticalRate;
         this.moveDir = moveDir;
         this.speed = speed;
         this.maxDistance = maxDistance;
@@ -71,7 +74,7 @@ public class Projectile : MonoBehaviour
         {
             if (other.TryGetComponent(out SkillTarget skillTarget))
             {
-                skillTarget.TakeDamage(damage);
+                skillTarget.TakeDamage(damage, criticalRate);
                 penetration--;
             }
             else

@@ -82,6 +82,7 @@ public class ProjectileSkill : Skill, IProjectileLauncher
         Projectile newProjectile = GetProjectile();
         newProjectile.Init(
             context.PlayerStatDto.AttackPower * currentStats.DamagePer,
+            context.PlayerStatDto.CriticalRate,
             context.SkillStartPos,
             moveDir,
             currentStats.Speed,

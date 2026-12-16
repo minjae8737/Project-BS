@@ -103,18 +103,18 @@ public class MonsterController : MonoBehaviour, IDamageable
 
             if (canAttack)
             {
-                target.TakeDamage(stat.AttackPower);
+                target.TakeDamage(stat.AttackPower, stat.CriticalRate);
                 attackTimer = 0f;
             }
         }
     }
 
-    public void TakeDamage(float rawDamage)
+    public void TakeDamage(float rawDamage, float criticalRate)
     {
-        stat.TakeDamage(rawDamage);
+        stat.TakeDamage(rawDamage, criticalRate);
     }
     
-    private void HandleDamaged(int damage)
+    private void HandleDamaged(int damage, bool isCritical)
     {
         Vector3 position = transform.position;
         position.y += height;

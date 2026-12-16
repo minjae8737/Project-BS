@@ -99,6 +99,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         PlayerStatDto statDto = new PlayerStatDto(
             attackPower: stat.AttackPower,
+            criticalRate: stat.CriticalRate,
             cooldownReduction: stat.CooldownReduction,
             area: stat.Area,
             amount: stat.Amount
@@ -135,11 +136,11 @@ public class PlayerController : MonoBehaviour, IDamageable
         return moveInput.x * cameraRight + moveInput.y * cameraForward;
     }
 
-    public void TakeDamage(float rawDamage)
+    public void TakeDamage(float rawDamage, float criticalRate)
     {
         if (isInvincible) return;
-        
-        stat.TakeDamage(rawDamage);
+
+        stat.TakeDamage(rawDamage, criticalRate);
     }
 
     private void InvincibilityTick(float deltaTime)
@@ -195,7 +196,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         }
     }
 
-    private void HandleDamaged(int damage)
+    private void HandleDamaged(int damage, bool isCritical)
     {
         if (damage <= 0) return;
         isInvincible = true;
