@@ -18,10 +18,10 @@ MonoBehaviour:
     value: 10
   - statTypeName: Defence
     type: 1
-    value: 5
+    value: 0
   - statTypeName: CriticalRate
     type: 2
-    value: 0
+    value: 5
   - statTypeName: MaxHp
     type: 3
     value: 100

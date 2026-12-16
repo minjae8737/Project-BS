@@ -15,12 +15,14 @@ public class StatRule : IEnumRow<StatType>
     [SerializeField] private StatModifierType statModifierType;
     [SerializeField] private StatRoundingMode statRoundingMode;
     [SerializeField] private float minValue;
+    [SerializeField] private float maxValue = float.MaxValue;
     
     public string StatTypeName => statTypeName;
     public StatType Type => statType;
     public StatModifierType StatModifierType => statModifierType;
     public StatRoundingMode StatRoundingMode => statRoundingMode;
     public float MinValue => minValue;
+    public float MaxValue => maxValue;
 
     public StatRule() { }
 
@@ -36,8 +38,6 @@ public class StatRule : IEnumRow<StatType>
 
     public float Apply(float value)
     {
-        value = Mathf.Max(value, minValue);
-        
         switch (statRoundingMode)
         {
             case StatRoundingMode.Round:
@@ -45,6 +45,8 @@ public class StatRule : IEnumRow<StatType>
                 break;
         }
 
+        value = Mathf.Clamp(value, minValue, maxValue);
+        
         return value;
     }
 

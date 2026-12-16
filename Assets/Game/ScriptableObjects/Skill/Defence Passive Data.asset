@@ -18,16 +18,16 @@ MonoBehaviour:
   levelBonus:
   - modifiers:
     - statType: 1
-      inputValue: 1
+      inputValue: 12
   - modifiers:
     - statType: 1
-      inputValue: 1
+      inputValue: 12
   - modifiers:
     - statType: 1
-      inputValue: 1
+      inputValue: 12
   - modifiers:
     - statType: 1
-      inputValue: 1
+      inputValue: 12
   - modifiers:
     - statType: 1
-      inputValue: 1
+      inputValue: 12

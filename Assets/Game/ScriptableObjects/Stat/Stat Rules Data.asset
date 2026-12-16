@@ -18,48 +18,58 @@ MonoBehaviour:
     statModifierType: 1
     statRoundingMode: 1
     minValue: 0
+    maxValue: 3.4028235e+38
   - statTypeName: Defence
     statType: 1
     statModifierType: 0
     statRoundingMode: 1
     minValue: 0
+    maxValue: 80
   - statTypeName: CriticalRate
     statType: 2
-    statModifierType: 1
+    statModifierType: 0
     statRoundingMode: 0
     minValue: 0
+    maxValue: 3.402823e+38
   - statTypeName: MaxHp
     statType: 3
     statModifierType: 2
     statRoundingMode: 1
     minValue: 1
+    maxValue: 3.402823e+38
   - statTypeName: HpRegeneration
     statType: 4
     statModifierType: 0
     statRoundingMode: 0
     minValue: 0
+    maxValue: 3.402823e+38
   - statTypeName: MoveSpeed
     statType: 5
     statModifierType: 1
     statRoundingMode: 0
     minValue: 2
+    maxValue: 3.402823e+38
   - statTypeName: PickupRadius
     statType: 6
     statModifierType: 1
     statRoundingMode: 0
     minValue: 0
+    maxValue: 3.402823e+38
   - statTypeName: CooldownReduction
     statType: 7
     statModifierType: 0
     statRoundingMode: 0
     minValue: 0
+    maxValue: 3.402823e+38
   - statTypeName: Area
     statType: 8
     statModifierType: 1
     statRoundingMode: 0
     minValue: 1
+    maxValue: 3.402823e+38
   - statTypeName: Amount
     statType: 9
     statModifierType: 0
     statRoundingMode: 1
     minValue: 0
+    maxValue: 3.402823e+38
