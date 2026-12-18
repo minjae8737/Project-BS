@@ -98,6 +98,7 @@ public class InputController : MonoBehaviour
             playerActionMap.Disable();
             uiActionMap.Enable();
             systemActionMap.Enable();
+            UnlockCursor();
         }
         else
         {
@@ -107,14 +108,26 @@ public class InputController : MonoBehaviour
                     playerActionMap.Disable();
                     uiActionMap.Enable();
                     systemActionMap.Enable();
+                    UnlockCursor();
                     break;
                 case BaseInputMode.Gameplay:
                     playerActionMap.Enable();
                     uiActionMap.Disable();
                     systemActionMap.Enable();
+                    LockCursor();
                     break;
             }
         }
+    }
+
+    private static void LockCursor()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+    }
+
+    private static void UnlockCursor()
+    {
+        Cursor.lockState = CursorLockMode.None;
     }
 
     private void HandleCancelPerformed(InputAction.CallbackContext context)
