@@ -66,9 +66,9 @@ public class UnitStat : MonoBehaviour, IStatPreviewProvider
         hp = (int)statSlots[StatType.MaxHp].FinalValue;
     }
 
-    public void TakeDamage(float rawDamage, float criticalRate)
+    public int TakeDamage(float rawDamage, float criticalRate)
     {
-        if (IsDead) return;
+        if (IsDead) return 0;
 
         bool isCritical = DamageCalculator.DecideIsCritical(criticalRate);
         int damage = DamageCalculator.CalculateDamage(rawDamage, statSlots[StatType.Defence].FinalValue, isCritical);
@@ -79,6 +79,8 @@ public class UnitStat : MonoBehaviour, IStatPreviewProvider
         
         if (IsDead) 
             Died?.Invoke();
+
+        return damage;
     }
 
     public void AddModifiers(IReadOnlyList<StatModifier> modifiers)

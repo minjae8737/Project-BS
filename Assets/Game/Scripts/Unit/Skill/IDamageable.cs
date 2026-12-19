@@ -1,4 +1,4 @@
 public interface IDamageable
 {
-    public void TakeDamage(float rawDamage, float criticalRate);
+    public void TakeDamage(HitContext hitContext);
 }

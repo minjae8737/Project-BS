@@ -136,11 +136,14 @@ public class PlayerController : MonoBehaviour, IDamageable
         return moveInput.x * cameraRight + moveInput.y * cameraForward;
     }
 
-    public void TakeDamage(float rawDamage, float criticalRate)
+    public void TakeDamage(HitContext hitContext)
     {
         if (isInvincible) return;
 
-        stat.TakeDamage(rawDamage, criticalRate);
+        int damage = stat.TakeDamage(hitContext.RawDamage, hitContext.CriticalRate);
+        
+        if (0 < damage)
+            movement.ApplyKnockback(hitContext.KnockbackContext);
     }
 
     private void InvincibilityTick(float deltaTime)

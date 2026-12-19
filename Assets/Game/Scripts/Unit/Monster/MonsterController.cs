@@ -20,7 +20,8 @@ public class MonsterController : MonoBehaviour, IDamageable
     [SerializeField, Min(0)] private float separationRadius;
     [SerializeField, Min(0)] private float attackCooldown;
     [SerializeField, Min(0)] private float height;
-
+    [SerializeField, Min(0)] private float knockbackStrength = 3f;
+    [SerializeField, Min(0)] private float knockbackDuration = 0.3f;
 
     public MonsterType Type => type;
     public int DropExp => dropExp;
@@ -103,17 +104,25 @@ public class MonsterController : MonoBehaviour, IDamageable
 
             if (canAttack)
             {
-                target.TakeDamage(stat.AttackPower, stat.CriticalRate);
+                HitContext hitContext = new HitContext(
+                    stat.AttackPower,
+                    stat.CriticalRate,
+                    new KnockbackContext(transform.position, knockbackStrength, knockbackDuration));
+                
+                target.TakeDamage(hitContext);
                 attackTimer = 0f;
             }
         }
     }
 
-    public void TakeDamage(float rawDamage, float criticalRate)
+    public void TakeDamage(HitContext hitContext)
     {
-        stat.TakeDamage(rawDamage, criticalRate);
+        int damage = stat.TakeDamage(hitContext.RawDamage, hitContext.CriticalRate);
+        
+        // if (0 < damage)
+            // movement.ApplyKnockback(hitContext.KnockbackContext, transform.position);
     }
-    
+
     private void HandleDamaged(int damage, bool isCritical)
     {
         Vector3 position = transform.position;

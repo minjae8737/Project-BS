@@ -3,8 +3,7 @@ using UnityEngine;
 public class Projectile : MonoBehaviour
 {
     [SerializeField] private Transform modelTr;
-    private float damage;
-    private float criticalRate;
+    private HitContext hitContext;
     private Vector3 moveDir;
     private float speed;
     private float maxDistance;
@@ -23,8 +22,7 @@ public class Projectile : MonoBehaviour
     }
 
     public void Init(
-        float damage,
-        float criticalRate,
+        HitContext hitContext,
         Vector3 startPos,
         Vector3 moveDir,
         float speed,
@@ -37,8 +35,7 @@ public class Projectile : MonoBehaviour
         transform.position = startPos;
         modelTr.rotation = Quaternion.LookRotation(moveDir);
 
-        this.damage = damage;
-        this.criticalRate = criticalRate;
+        this.hitContext = hitContext;
         this.moveDir = moveDir;
         this.speed = speed;
         this.maxDistance = maxDistance;
@@ -74,7 +71,7 @@ public class Projectile : MonoBehaviour
         {
             if (other.TryGetComponent(out SkillTarget skillTarget))
             {
-                skillTarget.TakeDamage(damage, criticalRate);
+                skillTarget.TakeDamage(hitContext);
                 penetration--;
             }
             else

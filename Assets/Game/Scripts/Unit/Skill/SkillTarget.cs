@@ -16,9 +16,9 @@ public class SkillTarget : MonoBehaviour
         col.enabled = true;
     }
     
-    public void TakeDamage(float rawDamage, float criticalRate)
+    public void TakeDamage(HitContext hitContext)
     {
-        damageable.TakeDamage(rawDamage, criticalRate);
+        damageable.TakeDamage(hitContext);
     }
 
     public void SetActive(bool active)

@@ -79,10 +79,14 @@ public class ProjectileSkill : Skill, IProjectileLauncher
 
     public void SpawnProjectile(SkillContext context, Vector3 moveDir)
     {
-        Projectile newProjectile = GetProjectile();
-        newProjectile.Init(
+        HitContext hitContext = new HitContext(
             context.PlayerStatDto.AttackPower * currentStats.DamagePer,
             context.PlayerStatDto.CriticalRate,
+            new KnockbackContext(context.SkillStartPos, 0f, 0f));
+        
+        Projectile newProjectile = GetProjectile();
+        newProjectile.Init(
+            hitContext,
             context.SkillStartPos,
             moveDir,
             currentStats.Speed,

@@ -2,12 +2,13 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
-
     [SerializeField] private float rotateSpeed = 10f;
     [SerializeField] private float jumpHeight = 4f;
     [SerializeField] private float gravity = -9.81f;
+    [SerializeField] private KnockbackVelocity knockbackVelocity;
 
     private CharacterController controller;
+    
     private Vector3 moveDir;
     private float verticalVelocity;
     private float horizontalVelocity;
@@ -35,6 +36,9 @@ public class PlayerMovement : MonoBehaviour
     public void Tick(Vector3 input, float moveSpeed, float deltaTime)
     {
         SetMoveDirection(input);
+        
+        // 넉백
+        knockbackVelocity.Tick(deltaTime);
         
         // 중력
         ApplyGravity(deltaTime);
@@ -77,7 +81,7 @@ public class PlayerMovement : MonoBehaviour
         
         velocity.y = verticalVelocity;
 
-        controller.Move(velocity * deltaTime);
+        controller.Move((velocity + knockbackVelocity.GetVelocity()) * deltaTime);
     }
 
     public void Jump()
@@ -86,5 +90,10 @@ public class PlayerMovement : MonoBehaviour
         {
             verticalVelocity = Mathf.Sqrt(jumpHeight * gravity * -2f);
         }
+    }
+
+    public void ApplyKnockback(KnockbackContext context)
+    {
+        knockbackVelocity.Apply(context, transform.position);
     }
 }

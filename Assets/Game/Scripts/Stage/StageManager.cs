@@ -21,17 +21,17 @@ public class StageManager : Singleton<StageManager>
     [SerializeField] private ExpItemManager expItemManager;
     [SerializeField] private PlayerController playerController;
 
-    [Header("## WaveManager")] [SerializeField]
-    private WaveManager waveManager;
+    [Header("## WaveManager")] 
+    [SerializeField] private WaveManager waveManager;
 
-    [Header("## LevelManager")] [SerializeField]
-    private LevelManager levelManager;
+    [Header("## LevelManager")] 
+    [SerializeField] private LevelManager levelManager;
 
-    [Header("## LevelUpRewardManager")] [SerializeField]
-    private LevelUpRewardManager levelUpRewardManager;
+    [Header("## LevelUpRewardManager")] 
+    [SerializeField] private LevelUpRewardManager levelUpRewardManager;
 
-    [Header("## StageResultManager")] [SerializeField]
-    private StageResultManager stageResultManager;
+    [Header("## StageResultManager")]
+    [SerializeField] private StageResultManager stageResultManager;
 
     [SerializeField, Min(0)] private int endDelayMs = 600;
 
