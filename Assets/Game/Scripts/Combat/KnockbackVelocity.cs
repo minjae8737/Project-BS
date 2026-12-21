@@ -15,6 +15,9 @@ public class KnockbackVelocity
 
     public void Apply(KnockbackContext context, Vector3 receiverPosition, Vector3 receiverForward)
     {
+        if (this.context.Strength > context.Strength) 
+            return;
+        
         this.context = context;
         
         direction = receiverPosition - context.SourcePosition;
