@@ -382,7 +382,7 @@ CapsuleCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6312864975926033675}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: 2eb9cabe497174fdd828cfbd952949fd, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -415,6 +415,8 @@ MonoBehaviour:
   separationRadius: 2
   attackCooldown: 1
   height: 3
+  knockbackStrength: 15
+  knockbackDuration: 0.1
 --- !u!114 &8312067735059636151
 MonoBehaviour:
   m_ObjectHideFlags: 0

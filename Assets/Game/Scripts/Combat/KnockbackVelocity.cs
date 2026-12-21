@@ -11,12 +11,18 @@ public class KnockbackVelocity
     private float t;
     private bool isFinished = true;
     
-    public void Apply(KnockbackContext context, Vector3 receiverPosition)
+    public bool IsFinished => isFinished;
+
+    public void Apply(KnockbackContext context, Vector3 receiverPosition, Vector3 receiverForward)
     {
         this.context = context;
         
         direction = receiverPosition - context.SourcePosition;
         direction.y = 0f;
+        
+        if (direction.magnitude < 0.001f)
+            direction = -receiverForward;
+        
         direction.Normalize();
         direction *= context.Strength;
         

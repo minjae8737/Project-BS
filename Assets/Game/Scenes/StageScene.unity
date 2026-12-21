@@ -2443,6 +2443,9 @@ MonoBehaviour:
   rotateSpeed: 10
   jumpHeight: 2
   gravity: -9.81
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 128
   knockbackVelocity:
     curve:
       serializedVersion: 2
@@ -2468,6 +2471,9 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
+  knockbackStrength: 30
+  knockbackHeight: 0.2
+  knockbackDuration: 0.1
 --- !u!114 &829059575
 MonoBehaviour:
   m_ObjectHideFlags: 0

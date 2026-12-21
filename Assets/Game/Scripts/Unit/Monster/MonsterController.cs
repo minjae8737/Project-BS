@@ -20,8 +20,8 @@ public class MonsterController : MonoBehaviour, IDamageable
     [SerializeField, Min(0)] private float separationRadius;
     [SerializeField, Min(0)] private float attackCooldown;
     [SerializeField, Min(0)] private float height;
-    [SerializeField, Min(0)] private float knockbackStrength = 3f;
-    [SerializeField, Min(0)] private float knockbackDuration = 0.3f;
+    [SerializeField, Min(0)] private float knockbackStrength = 15;
+    [SerializeField, Min(0)] private float knockbackDuration = 0.1f;
 
     public MonsterType Type => type;
     public int DropExp => dropExp;

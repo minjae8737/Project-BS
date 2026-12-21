@@ -5,8 +5,12 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float rotateSpeed = 10f;
     [SerializeField] private float jumpHeight = 4f;
     [SerializeField] private float gravity = -9.81f;
+    [SerializeField] private LayerMask enemyLayer; 
     [SerializeField] private KnockbackVelocity knockbackVelocity;
-
+    [SerializeField, Min(0)] private float knockbackStrength = 5f;
+    [SerializeField, Min(0)] private float knockbackHeight = 0.2f;
+    [SerializeField, Min(0)] private float knockbackDuration = 0.1f;
+    
     private CharacterController controller;
     
     private Vector3 moveDir;
@@ -14,7 +18,7 @@ public class PlayerMovement : MonoBehaviour
     private float horizontalVelocity;
     private float radius;
     private const float GroundedVerticalVelocity = -2f;
-
+    
     public Vector3 MoveDir => moveDir;
     public float Radius => radius;
     public bool IsGrounded => controller.isGrounded;
@@ -94,6 +98,23 @@ public class PlayerMovement : MonoBehaviour
 
     public void ApplyKnockback(KnockbackContext context)
     {
-        knockbackVelocity.Apply(context, transform.position);
+        knockbackVelocity.Apply(context, transform.position, transform.forward);
+        verticalVelocity = Mathf.Sqrt(knockbackHeight * gravity * -2f);
+    }
+
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (!knockbackVelocity.IsFinished) return;
+        
+        int mask = 1 << hit.collider.gameObject.layer;
+        
+        if ((mask & enemyLayer.value) != 0 && hit.normal.y > 0.7f)
+        {
+            ApplyKnockback(new KnockbackContext(
+                hit.gameObject.transform.position,
+                knockbackStrength,
+                knockbackDuration)
+            );
+        }
     }
 }
