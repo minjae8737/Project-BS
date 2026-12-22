@@ -91,7 +91,7 @@ public class MonsterController : MonoBehaviour, IDamageable
     {
         TryAttack(distance, targetRadius, deltaTime);
 
-        movement.Tick(moveDir, stat.MoveSpeed);
+        movement.Tick(moveDir, stat.MoveSpeed, deltaTime);
     }
 
     private void TryAttack(float distance, float targetRadius, float deltaTime)

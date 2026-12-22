@@ -99,7 +99,9 @@ public class PlayerMovement : MonoBehaviour
     public void ApplyKnockback(KnockbackContext context)
     {
         knockbackVelocity.Apply(context, transform.position, transform.forward);
-        verticalVelocity = Mathf.Sqrt(knockbackHeight * gravity * -2f);
+        float velocity = Mathf.Sqrt(knockbackHeight * gravity * -2f);
+        if (verticalVelocity > velocity) return;
+        verticalVelocity = velocity;
     }
 
     private void OnControllerColliderHit(ControllerColliderHit hit)
