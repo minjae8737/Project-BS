@@ -6,6 +6,7 @@ public class MonsterMovement : MonoBehaviour
 
     private Rigidbody rigid;
     private Vector3 moveDir;
+    private float lastWallTime;
 
     private void Awake()
     {
@@ -45,8 +46,8 @@ public class MonsterMovement : MonoBehaviour
     {
         Vector3 velocity = moveDir * moveSpeed;
 
-        velocity.y = rigid.linearVelocity.y;
-
+        velocity.y = Time.fixedTime - lastWallTime < 0.05f ? moveSpeed : rigid.linearVelocity.y;
+        
         rigid.linearVelocity = velocity;
     }
 
@@ -59,5 +60,18 @@ public class MonsterMovement : MonoBehaviour
     public void SetKinematic(bool isKinematic)
     {
         rigid.isKinematic = isKinematic;
+    }
+
+    private void OnCollisionStay(Collision other)
+    {
+        foreach (ContactPoint point in other.contacts)
+        {
+            float normalYAbs = Mathf.Abs(point.normal.y);
+
+            if (0f <= normalYAbs && normalYAbs <= 0.15f && Vector3.Dot(moveDir, transform.forward) > 0f)
+            {
+                lastWallTime = Time.fixedTime;
+            }
+        }
     }
 }
