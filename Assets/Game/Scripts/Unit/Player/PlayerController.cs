@@ -95,10 +95,11 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private void Update()
     {
-        if (IsDead) return;
-
         float deltaTime = Time.deltaTime;
+        bool IsStopTime = deltaTime <= 0f || Time.timeScale <= 0f;
 
+        if (IsDead || IsStopTime) return;
+        
         PlayerStatDto statDto = new PlayerStatDto(
             attackPower: stat.AttackPower,
             criticalRate: stat.CriticalRate,
