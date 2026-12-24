@@ -22,6 +22,7 @@ public class MonsterController : MonoBehaviour, IDamageable
     [SerializeField, Min(0)] private float height;
     [SerializeField, Min(0)] private float knockbackStrength = 15;
     [SerializeField, Min(0)] private float knockbackDuration = 0.1f;
+    [SerializeField, Min(0)] private float attackReach = 0.2f;
 
     public MonsterType Type => type;
     public int DropExp => dropExp;
@@ -100,7 +101,9 @@ public class MonsterController : MonoBehaviour, IDamageable
         
         if (attackCooldown < attackTimer)
         {
-            bool canAttack = distance - targetRadius - separationRadius < 0;
+            bool canAttack = distance - col.bounds.extents.x - targetRadius - attackReach < 0 &&
+                             target.FootHeight - col.bounds.max.y - attackReach < 0 &&
+                             col.bounds.min.y - target.HeadHeight - attackReach < 0;
 
             if (canAttack)
             {

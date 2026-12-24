@@ -13,6 +13,7 @@ public class PlayerMovement : MonoBehaviour
 
     private CharacterController controller;
 
+
     private Vector3 moveDir;
     private bool wasGrounded;
     private float verticalVelocity;
@@ -25,6 +26,8 @@ public class PlayerMovement : MonoBehaviour
     public bool IsGrounded => controller.isGrounded;
     public float VerticalVelocity => verticalVelocity;
     public float HorizontalVelocity => horizontalVelocity;
+    public float HeadHeight => controller.bounds.max.y;
+    public float FootHeight => controller.bounds.min.y;
 
 
     private void Awake()
@@ -43,7 +46,7 @@ public class PlayerMovement : MonoBehaviour
     public void Tick(Vector3 input, float moveSpeed, float deltaTime)
     {
         SetMoveDirection(input);
-
+        
         // 넉백
         knockbackVelocity.Tick(deltaTime);
 

@@ -32,6 +32,8 @@ public class PlayerController : MonoBehaviour, IDamageable
     public Vector3 Pos => transform.position;
     public IReadOnlyPlayerAbilities Abilities => abilities;
     public IStatPreviewProvider StatPreviewProvider => stat;
+    public float HeadHeight => movement.HeadHeight;
+    public float FootHeight => movement.FootHeight;
 
     public event Action Died;
     public event Action DeathFinished;
