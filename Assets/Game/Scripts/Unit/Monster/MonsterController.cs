@@ -68,7 +68,7 @@ public class MonsterController : MonoBehaviour, IDamageable
 
         SetPosition(position);
         col.enabled = true;
-        movement.SetKinematic(false);
+        movement.Init();
         attackTimer = 0f;
     }
 

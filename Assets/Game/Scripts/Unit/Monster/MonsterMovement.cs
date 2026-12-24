@@ -3,6 +3,7 @@ using UnityEngine;
 public class MonsterMovement : MonoBehaviour
 {
     [SerializeField] private float rotateSpeed = 10f;
+    [SerializeField] private LayerMask wallLayer;
 
     private Rigidbody rigid;
     private Vector3 moveDir;
@@ -11,6 +12,12 @@ public class MonsterMovement : MonoBehaviour
     private void Awake()
     {
         rigid = GetComponent<Rigidbody>();
+    }
+
+    public void Init()
+    {
+        lastWallTime = 0f;
+        SetKinematic(false);
     }
 
     private void SetMoveDirection(Vector3 input)
@@ -47,7 +54,7 @@ public class MonsterMovement : MonoBehaviour
         Vector3 velocity = moveDir * moveSpeed;
 
         velocity.y = Time.fixedTime - lastWallTime < 0.05f ? moveSpeed : rigid.linearVelocity.y;
-        
+
         rigid.linearVelocity = velocity;
     }
 
@@ -64,13 +71,20 @@ public class MonsterMovement : MonoBehaviour
 
     private void OnCollisionStay(Collision other)
     {
-        foreach (ContactPoint point in other.contacts)
+        for (int i = 0; i < other.contactCount; i++)
         {
-            float normalYAbs = Mathf.Abs(point.normal.y);
+            ContactPoint contact = other.GetContact(i);
 
-            if (0f <= normalYAbs && normalYAbs <= 0.15f && Vector3.Dot(moveDir, transform.forward) > 0f)
+            int mask = 1 << contact.otherCollider.gameObject.layer;
+
+            if ((wallLayer.value & mask) != 0)
             {
-                lastWallTime = Time.fixedTime;
+                float normalYAbs = Mathf.Abs(contact.normal.y);
+                
+                if (normalYAbs <= 0.15f && Vector3.Dot(moveDir - contact.normal, transform.forward) > 0f)
+                {
+                    lastWallTime = Time.fixedTime;
+                }
             }
         }
     }
