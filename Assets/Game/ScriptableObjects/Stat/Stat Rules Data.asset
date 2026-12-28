@@ -73,3 +73,9 @@ MonoBehaviour:
     statRoundingMode: 1
     minValue: 0
     maxValue: 3.402823e+38
+  - statTypeName: MaxJumpCount
+    statType: 10
+    statModifierType: 0
+    statRoundingMode: 1
+    minValue: 1
+    maxValue: 3

@@ -1931,14 +1931,14 @@ MonoBehaviour:
   Orbits:
     Top:
       Radius: 10
-      Height: 10.2
+      Height: 13.94
     Center:
       Radius: 15
       Height: 6.45
     Bottom:
       Radius: 10
       Height: 0.1
-    SplineCurvature: 0.5
+    SplineCurvature: 0.676
   RecenteringTarget: 2
   HorizontalAxis:
     Value: 0
@@ -2441,8 +2441,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   rotateSpeed: 10
-  jumpHeight: 2
+  jumpHeight: 3
   gravity: -9.81
+  fallGravityMultiplier: 2
   enemyLayer:
     serializedVersion: 2
     m_Bits: 128

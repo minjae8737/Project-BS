@@ -30,7 +30,7 @@ MonoBehaviour:
     value: 0
   - statTypeName: MoveSpeed
     type: 5
-    value: 5
+    value: 7
   - statTypeName: PickupRadius
     type: 6
     value: 1
@@ -43,3 +43,6 @@ MonoBehaviour:
   - statTypeName: Amount
     type: 9
     value: 0
+  - statTypeName: MaxJumpCount
+    type: 10
+    value: 1

@@ -32,6 +32,7 @@ public class UnitStat : MonoBehaviour, IStatPreviewProvider
     public float CooldownReduction => statSlots[StatType.CooldownReduction].FinalValue / 100f;
     public float Area => statSlots[StatType.Area].FinalValue;
     public int Amount => (int)statSlots[StatType.Amount].FinalValue;
+    public int MaxJumpCount => (int)statSlots[StatType.MaxJumpCount].FinalValue;
     public bool IsDead => hp <= 0;
     
     public event Action Died;

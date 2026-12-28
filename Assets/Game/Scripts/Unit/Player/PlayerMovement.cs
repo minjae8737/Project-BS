@@ -5,6 +5,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float rotateSpeed = 10f;
     [SerializeField] private float jumpHeight = 4f;
     [SerializeField] private float gravity = -9.81f;
+    [SerializeField] private float fallGravityMultiplier = 2f;
     [SerializeField] private LayerMask enemyLayer;
     [SerializeField] private KnockbackVelocity knockbackVelocity;
     [SerializeField, Min(0)] private float knockbackStrength = 5f;
@@ -12,14 +13,15 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField, Min(0)] private float knockbackDuration = 0.1f;
 
     private CharacterController controller;
-
-
+    
     private Vector3 moveDir;
     private bool wasGrounded;
     private float verticalVelocity;
     private float horizontalVelocity;
     private float radius;
     private const float GroundedVerticalVelocity = -2f;
+    private int jumpCount;
+    private bool touchedGround;
 
     public Vector3 MoveDir => moveDir;
     public float Radius => radius;
@@ -36,6 +38,7 @@ public class PlayerMovement : MonoBehaviour
         radius = controller.radius;
 
         wasGrounded = controller.isGrounded;
+        jumpCount = 0;
     }
 
     private void SetMoveDirection(Vector3 input)
@@ -55,28 +58,32 @@ public class PlayerMovement : MonoBehaviour
 
         // 회전
         Rotate(deltaTime);
-
+        
         // 이동
         Move(moveSpeed, deltaTime);
     }
 
     private void ApplyGravity(float moveSpeed, float deltaTime)
     {
-        if (controller.isGrounded && verticalVelocity < 0f)
+        bool isFalling = verticalVelocity < 0f;
+        bool isStandingOnGround = controller.isGrounded && isFalling;
+
+        if (isStandingOnGround) // 땅에 서 있으면
         {
             float rad = controller.slopeLimit * Mathf.Deg2Rad;
             verticalVelocity = Mathf.Min(-moveSpeed * Mathf.Tan(rad), GroundedVerticalVelocity);
+
+            if (touchedGround) jumpCount = 0;
+        }
+        else if (wasGrounded && isFalling) // 방금 땅을 벗어났으면
+        {
+            verticalVelocity = 0f;
         }
         else
         {
-            if (wasGrounded && verticalVelocity < 0f)
-            {
-                verticalVelocity = 0f;
-            }
-            else
-            {
-                verticalVelocity += gravity * deltaTime;
-            }
+            float gravityMultiplier = isFalling ? fallGravityMultiplier : 1f;
+
+            verticalVelocity += gravity * gravityMultiplier * deltaTime;
         }
 
         wasGrounded = controller.isGrounded;
@@ -101,32 +108,45 @@ public class PlayerMovement : MonoBehaviour
 
         velocity.y = verticalVelocity;
 
+        touchedGround = false;
         controller.Move((velocity + knockbackVelocity.GetVelocity()) * deltaTime);
     }
 
-    public void Jump()
+    public void Jump(int maxJumpCount)
     {
-        if (controller.isGrounded)
+        if (jumpCount < maxJumpCount)
         {
-            verticalVelocity = Mathf.Sqrt(jumpHeight * gravity * -2f);
+            verticalVelocity = GetVelocityToReach(jumpHeight);
+            jumpCount++;
         }
     }
 
     public void ApplyKnockback(KnockbackContext context)
     {
         knockbackVelocity.Apply(context, transform.position, transform.forward);
-        float velocity = Mathf.Sqrt(knockbackHeight * gravity * -2f);
+        float velocity = GetVelocityToReach(knockbackHeight);
         if (verticalVelocity > velocity) return;
         verticalVelocity = velocity;
     }
 
+    private float GetVelocityToReach(float height)
+    {
+        return Mathf.Sqrt(height * gravity * -2f);
+    }
+
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
+        int mask = 1 << hit.collider.gameObject.layer;
+        bool isEnemy = (mask & enemyLayer.value) != 0;
+
+        if (!isEnemy && hit.normal.y > 0.1f)
+        {
+            touchedGround = true;
+        }
+
         if (!knockbackVelocity.IsFinished) return;
 
-        int mask = 1 << hit.collider.gameObject.layer;
-
-        if ((mask & enemyLayer.value) != 0 && hit.normal.y > 0.7f)
+        if (isEnemy && hit.normal.y > 0.7f)
         {
             ApplyKnockback(new KnockbackContext(
                 hit.gameObject.transform.position,

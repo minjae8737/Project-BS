@@ -16,6 +16,7 @@ public enum StatType
     CooldownReduction = 7,  // 쿨타임 감소(%p, 8 = 8%)
     Area = 8,               // 효과 크기(배율, 1 = 100%)
     Amount = 9,             // 개수
+    MaxJumpCount = 10,      // 최대 점프 수
 }
 
 public enum StatModifierType

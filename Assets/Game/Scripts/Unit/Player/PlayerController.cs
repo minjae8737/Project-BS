@@ -90,7 +90,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private void Jump()
     {
-        movement.Jump();
+        movement.Jump(stat.MaxJumpCount);
     }
 
     private void Update()
