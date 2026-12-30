@@ -76,12 +76,15 @@ public class MonsterMovement : MonoBehaviour
             ContactPoint contact = other.GetContact(i);
 
             int mask = 1 << contact.otherCollider.gameObject.layer;
+            float normalYAbs = Mathf.Abs(contact.normal.y);
 
-            if ((wallLayer.value & mask) != 0)
+            if ((wallLayer.value & mask) != 0 && normalYAbs <= 0.15f)
             {
-                float normalYAbs = Mathf.Abs(contact.normal.y);
+                Vector3 wallDir = contact.point-transform.position;
+                wallDir.y = 0f;
+                wallDir.Normalize();
                 
-                if (normalYAbs <= 0.15f && Vector3.Dot(moveDir - contact.normal, transform.forward) > 0f)
+                if (Vector3.Dot(moveDir, wallDir) > 0.3f)
                 {
                     lastWallTime = Time.fixedTime;
                 }

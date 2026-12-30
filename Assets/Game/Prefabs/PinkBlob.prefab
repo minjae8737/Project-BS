@@ -412,11 +412,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   type: 1
   dropExp: 1000
-  separationRadius: 4
+  separationRadius: 1.5
   attackCooldown: 1
   height: 3
   knockbackStrength: 15
   knockbackDuration: 0.1
+  attackReach: 0.2
 --- !u!114 &8312067735059636151
 MonoBehaviour:
   m_ObjectHideFlags: 0
