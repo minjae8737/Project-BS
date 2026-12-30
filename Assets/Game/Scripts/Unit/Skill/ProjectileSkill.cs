@@ -11,6 +11,7 @@ public class ProjectileSkill : Skill, IProjectileLauncher
     private FiringMode firingMode;
     
     protected override float CurrentCooldownReductionRate => currentStats.CooldownReductionRate;
+    protected override bool IsExecuting => firingMode.IsFiring;
 
     public ProjectileSkill(ProjectileSkillData data) : base(data)
     {
@@ -97,7 +98,7 @@ public class ProjectileSkill : Skill, IProjectileLauncher
             projectileData.ObstacleLayer);
     }
 
-    protected override void OnTick(float deltaTime)
+    protected override void OnTick(SkillContext context, float deltaTime)
     {
         for (int i = projectiles.Count - 1; i >= 0; i--)
         {
@@ -112,7 +113,7 @@ public class ProjectileSkill : Skill, IProjectileLauncher
             }
         }
 
-        firingMode.Tick(deltaTime);
+        firingMode.Tick(context, deltaTime);
     }
 
     public override void Reset()

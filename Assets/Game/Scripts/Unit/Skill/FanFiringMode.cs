@@ -4,6 +4,8 @@ public class FanFiringMode : FiringMode
 {
     private FanFiringModeData data;
 
+    public override bool IsFiring => false;
+
     public FanFiringMode(FanFiringModeData data, IProjectileLauncher projectileLauncher) : base(projectileLauncher)
     {
         this.data = data;

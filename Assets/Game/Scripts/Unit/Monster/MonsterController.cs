@@ -28,7 +28,7 @@ public class MonsterController : MonoBehaviour, IDamageable
     public int DropExp => dropExp;
     public float SeparationRadius => separationRadius;
     public bool IsDead => stat.IsDead;
-
+    
     public event Action<MonsterController> Died;
     public event Action<MonsterController> DeathFinished;
 

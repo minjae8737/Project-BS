@@ -21,7 +21,7 @@ MonoBehaviour:
   targetLayer:
     serializedVersion: 2
     m_Bits: 4096
-  firingModeData: {fileID: 11400000, guid: 6fbe2affc9cde4f6fabc9cbd6f3ccfd1, type: 2}
+  firingModeData: {fileID: 11400000, guid: 52972ac6e980d404eae604ac3859f6bd, type: 2}
   quantity: 1
   speed: 15
   maxDistance: 100
@@ -32,27 +32,27 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 768
   levelBonus:
-  - damageRate: 20
+  - damageRate: 0
+    cooldownReductionRate: 0
+    speedRate: 0
+    quantity: 1
+    penetration: 0
+    sizeRate: 0
+  - damageRate: 0
     cooldownReductionRate: 20
     speedRate: 0
-    quantity: 2
+    quantity: 0
+    penetration: 0
+    sizeRate: 0
+  - damageRate: 0
+    cooldownReductionRate: 0
+    speedRate: 0
+    quantity: 1
     penetration: 1
     sizeRate: 0
   - damageRate: 20
     cooldownReductionRate: 20
     speedRate: 0
-    quantity: 2
-    penetration: 1
-    sizeRate: 0
-  - damageRate: 20
-    cooldownReductionRate: 20
-    speedRate: 0
-    quantity: 2
-    penetration: 1
-    sizeRate: 0
-  - damageRate: 20
-    cooldownReductionRate: 20
-    speedRate: 0
-    quantity: 2
-    penetration: 1
+    quantity: 0
+    penetration: 0
     sizeRate: 0

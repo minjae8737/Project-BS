@@ -5,8 +5,10 @@ public abstract class Skill
     protected SkillData data;
     private float elapsed;
     protected abstract float CurrentCooldownReductionRate { get; }
+    protected abstract bool IsExecuting { get; }
     protected const float MaxCooldownReductionRate = 0.9f;
-    
+
+
     public Skill(SkillData data)
     {
         this.data = data;
@@ -15,6 +17,7 @@ public abstract class Skill
 
     private bool CanExecute(float cooldown, float deltaTime)
     {
+        if (IsExecuting) return false;
         if (cooldown < elapsed) return true;
         elapsed += deltaTime;
         return cooldown < elapsed;
@@ -32,8 +35,8 @@ public abstract class Skill
             if (isSuccess)
                 elapsed -= cooldown;
         }
-        
-        OnTick(deltaTime);
+
+        OnTick(context, deltaTime);
     }
 
     public void SetLevel(int level)
@@ -45,7 +48,7 @@ public abstract class Skill
 
     protected abstract bool TryExecute(SkillContext context);
 
-    protected virtual void OnTick(float deltaTime) { }
+    protected virtual void OnTick(SkillContext context, float deltaTime) { }
     
     public abstract void Reset();
 }
