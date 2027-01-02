@@ -22,6 +22,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   firingModeData: {fileID: 11400000, guid: 52972ac6e980d404eae604ac3859f6bd, type: 2}
+  hitEffectData: {fileID: 11400000, guid: 853fba240b57e47da9b5d9653ef58446, type: 2}
   quantity: 1
   speed: 15
   maxDistance: 100

@@ -46,6 +46,7 @@ public class ProjectileSkillData : SkillData
 {
     [Header("Projectile Info")] 
     [SerializeField] private FiringModeData firingModeData;
+    [SerializeField] private HitEffectData hitEffectData;
     [SerializeField, Min(1)] private int quantity = 1;
     [SerializeField, Min(0)] private float speed;
     [SerializeField, Min(0)] private float maxDistance;
@@ -58,6 +59,7 @@ public class ProjectileSkillData : SkillData
     private const int BonusRowCount = MaxLevel - 1;
 
     public FiringModeData FiringModeData => firingModeData;
+    public HitEffectData HitEffectData => hitEffectData;
     public int Quantity => quantity;
     public float Speed => speed;
     public float MaxDistance => maxDistance;

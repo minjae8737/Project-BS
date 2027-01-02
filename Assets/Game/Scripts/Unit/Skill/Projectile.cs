@@ -4,15 +4,17 @@ public class Projectile : MonoBehaviour
 {
     [SerializeField] private Transform modelTr;
     private HitContext hitContext;
+    private HitEffect hitEffect;
     private Vector3 moveDir;
     private float speed;
     private float maxDistance;
     private float moveDistance;
+    private float size;
     private int penetration;
     private LayerMask targetLayer;
     private LayerMask obstacleLayer;
     private bool isEnded;
-    private Vector3 originScale; 
+    private Vector3 originScale;
 
     public bool IsReached => moveDistance > maxDistance || penetration < 0 || isEnded;
 
@@ -23,6 +25,7 @@ public class Projectile : MonoBehaviour
 
     public void Init(
         HitContext hitContext,
+        HitEffect hitEffect,
         Vector3 startPos,
         Vector3 moveDir,
         float speed,
@@ -36,9 +39,11 @@ public class Projectile : MonoBehaviour
         modelTr.rotation = Quaternion.LookRotation(moveDir);
 
         this.hitContext = hitContext;
+        this.hitEffect = hitEffect;
         this.moveDir = moveDir;
         this.speed = speed;
         this.maxDistance = maxDistance;
+        this.size = size;
         modelTr.localScale = originScale * size;
         this.penetration = penetration;
         this.targetLayer = targetLayer;
@@ -58,7 +63,7 @@ public class Projectile : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (IsReached) return;
-
+        
         int mask = 1 << other.gameObject.layer;
         
         if ((obstacleLayer.value & mask) != 0)
@@ -71,7 +76,10 @@ public class Projectile : MonoBehaviour
         {
             if (other.TryGetComponent(out SkillTarget skillTarget))
             {
-                skillTarget.TakeDamage(hitContext);
+                HitEffectContext effectContext = new HitEffectContext(skillTarget, hitContext, transform.position, size);
+                
+                hitEffect.Execute(effectContext);
+                // skillTarget.TakeDamage(hitContext);
                 penetration--;
             }
             else

@@ -9,6 +9,7 @@ public class ProjectileSkill : Skill, IProjectileLauncher
     private ProjectileSkillData projectileData;
     private ProjectileSkillStats currentStats;
     private FiringMode firingMode;
+    private HitEffect hitEffect;
     
     protected override float CurrentCooldownReductionRate => currentStats.CooldownReductionRate;
     protected override bool IsExecuting => firingMode.IsFiring;
@@ -17,6 +18,8 @@ public class ProjectileSkill : Skill, IProjectileLauncher
     {
         projectileData = data;
         firingMode = projectileData.FiringModeData.CreateFiringMode(this);
+        hitEffect = projectileData.HitEffectData.CreateHitEffect();
+        
         SetLevel(1);
     }
 
@@ -88,6 +91,7 @@ public class ProjectileSkill : Skill, IProjectileLauncher
         Projectile newProjectile = GetProjectile();
         newProjectile.Init(
             hitContext,
+            hitEffect,
             context.SkillStartPos,
             moveDir,
             currentStats.Speed,
